@@ -77,11 +77,15 @@ export function HomePage() {
               >
                 Hello, I&apos;m
               </motion.span>
-              <span className={`${DISPLAY_GRADIENT} text-glow block text-[clamp(3rem,9vw,6.5rem)] leading-[0.95]`}>
+              <span className="block text-[clamp(3rem,9vw,6.5rem)] leading-[0.95]">
                 {isLoading ? (
-                  '…'
+                  <span className={DISPLAY_GRADIENT}>…</span>
                 ) : (
-                  <KineticText text={displayName} delay={0.35} />
+                  <KineticText
+                    text={displayName}
+                    delay={0.35}
+                    className={`${DISPLAY_GRADIENT} text-glow`}
+                  />
                 )}
               </span>
             </h1>
