@@ -1,0 +1,487 @@
+@import "tailwindcss";
+
+:root {
+  font-family: "DM Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #030308;
+  --fg: #fafafa;
+  --fg-heading: #ffffff;
+  --fg-body: #d4d4d8;
+  --fg-muted: #a1a1aa;
+  --fg-subtle: #71717a;
+  --border-subtle: rgb(255 255 255 / 0.1);
+  --border-strong: rgb(255 255 255 / 0.2);
+  --header-bg: rgb(3 3 8 / 0.72);
+  --nav-pill-bg: rgb(255 255 255 / 0.1);
+  --surface-muted: rgb(255 255 255 / 0.05);
+  --surface-hover: rgb(255 255 255 / 0.1);
+  --accent-label: rgb(196 181 253 / 0.9);
+  --skeleton-bg: rgb(255 255 255 / 0.1);
+  --grid-line: rgb(255 255 255 / 0.03);
+  --display-gradient: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #c4b5fd 45%,
+    #67e8f9 100%
+  );
+  --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  --glass-fill: rgba(255, 255, 255, 0.04);
+  --glass-fill-hover: rgba(255, 255, 255, 0.07);
+  --spotlight-color: rgba(139, 92, 246, 0.14);
+  --hero-burst: radial-gradient(
+    ellipse 120% 90% at 30% -10%,
+    rgba(139, 92, 246, 0.4),
+    transparent 62%
+  );
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --page-bg: #ede9fe;
+  --fg: #0f172a;
+  --fg-heading: #020617;
+  --fg-body: #334155;
+  --fg-muted: #64748b;
+  --fg-subtle: #94a3b8;
+  --border-subtle: rgb(255 255 255 / 0.65);
+  --border-strong: rgb(255 255 255 / 0.85);
+  --header-bg: rgb(248 251 255 / 0.8);
+  --nav-pill-bg: rgb(255 255 255 / 0.35);
+  --surface-muted: rgb(255 255 255 / 0.12);
+  --surface-hover: rgb(255 255 255 / 0.2);
+  --accent-label: rgb(109 40 217 / 0.85);
+  --skeleton-bg: rgb(15 23 42 / 0.08);
+  --grid-line: rgb(15 23 42 / 0.06);
+  --display-gradient: linear-gradient(
+    135deg,
+    #0f172a 0%,
+    #6d28d9 42%,
+    #0891b2 100%
+  );
+  --glass-shadow: 0 14px 40px rgba(15, 23, 42, 0.12);
+  --glass-fill: rgba(255, 255, 255, 0.06);
+  --glass-fill-hover: rgba(255, 255, 255, 0.1);
+  --spotlight-color: rgba(109, 40, 217, 0.12);
+  --hero-burst: radial-gradient(
+    ellipse 120% 90% at 30% -10%,
+    rgba(109, 40, 217, 0.32),
+    transparent 62%
+  );
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background-color: var(--page-bg);
+  color: var(--fg);
+}
+
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+.font-display {
+  font-family: Syne, "DM Sans", sans-serif;
+}
+
+.display-gradient {
+  background-image: var(--display-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-glow {
+  filter: drop-shadow(0 0 28px rgba(139, 92, 246, 0.35));
+}
+
+[data-theme="light"] .text-glow {
+  filter: drop-shadow(0 0 20px rgba(109, 40, 217, 0.25));
+}
+
+.hero-burst {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: var(--hero-burst);
+  opacity: 1;
+}
+
+.noise-overlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+.aurora-layer {
+  position: absolute;
+  width: 140%;
+  height: 60%;
+  left: -20%;
+  filter: blur(80px);
+  opacity: 0.55;
+  animation: aurora-drift 22s ease-in-out infinite;
+}
+
+.aurora-layer--one {
+  top: -25%;
+  height: 75%;
+  background: linear-gradient(
+    120deg,
+    rgba(139, 92, 246, 0.45),
+    rgba(6, 182, 212, 0.2),
+    transparent 70%
+  );
+}
+
+.aurora-layer--two {
+  top: 10%;
+  animation-delay: -11s;
+  animation-duration: 28s;
+  background: linear-gradient(
+    240deg,
+    rgba(236, 72, 153, 0.28),
+    rgba(139, 92, 246, 0.2),
+    transparent 65%
+  );
+}
+
+@keyframes aurora-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate(6%, 4%) rotate(3deg) scale(1.08);
+  }
+}
+
+.hero-orbit-ring {
+  position: absolute;
+  inset: -12%;
+  border-radius: 9999px;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  box-shadow:
+    0 0 60px rgba(139, 92, 246, 0.25),
+    inset 0 0 40px rgba(139, 92, 246, 0.08);
+  animation: orbit-spin 18s linear infinite;
+}
+
+.hero-orbit-ring--delayed {
+  inset: -6%;
+  opacity: 0.6;
+  animation-direction: reverse;
+  animation-duration: 24s;
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hero-image-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  animation: hero-shine 6s ease-in-out infinite;
+}
+
+@keyframes hero-shine {
+  0%,
+  70%,
+  100% {
+    transform: translateX(-120%);
+  }
+  85% {
+    transform: translateX(120%);
+  }
+}
+
+.btn-primary-glow {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-primary-glow::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #7c3aed,
+    #06b6d4,
+    #ec4899,
+    #7c3aed
+  );
+  background-size: 300% 100%;
+  animation: btn-gradient 4s linear infinite;
+  opacity: 0.55;
+  filter: blur(10px);
+}
+
+@keyframes btn-gradient {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 300% center;
+  }
+}
+
+.section-intro-glow {
+  background: linear-gradient(90deg, #7c3aed, #06b6d4, transparent);
+  box-shadow: 0 0 24px rgba(139, 92, 246, 0.45);
+}
+
+.marquee-fade {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 12%,
+    black 88%,
+    transparent
+  );
+}
+
+.glass-surface-hover {
+  transition:
+    transform 0.3s ease,
+    filter 0.3s ease;
+}
+
+.glass-surface-hover:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.03);
+}
+
+@keyframes float-orb {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(4%, -6%) scale(1.05);
+  }
+  66% {
+    transform: translate(-3%, 4%) scale(0.96);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-float-orb {
+  animation: float-orb 18s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  animation: shimmer 8s linear infinite;
+}
+
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+
+.grid-overlay {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 70%);
+}
+
+.ambient-orb--violet {
+  background-color: rgb(124 58 237 / 0.22);
+}
+
+.ambient-orb--cyan {
+  background-color: rgb(6 182 212 / 0.16);
+}
+
+.ambient-orb--fuchsia {
+  background-color: rgb(192 38 211 / 0.12);
+}
+
+[data-theme="light"] .ambient-orb--violet {
+  background-color: rgb(124 58 237 / 0.18);
+}
+
+[data-theme="light"] .ambient-orb--cyan {
+  background-color: rgb(6 182 212 / 0.14);
+}
+
+[data-theme="light"] .ambient-orb--fuchsia {
+  background-color: rgb(236 72 153 / 0.1);
+}
+
+/*
+ * liquid-glass-react defaults to left:50% / top:50% + translate(-50%,-50%),
+ * which breaks normal document flow. These rules reset layout while keeping the effect.
+ */
+.liquid-glass-root {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  isolation: isolate;
+}
+
+.liquid-glass-root--centered {
+  display: flex;
+  justify-content: center;
+}
+
+.liquid-glass-root > div:has(.glass) {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+
+.liquid-glass-root--centered > div:has(.glass) {
+  width: max-content !important;
+  max-width: 100% !important;
+}
+
+.liquid-glass-root > div:not(:has(.glass)),
+.liquid-glass-root > span {
+  display: none !important;
+}
+
+.liquid-glass-root .glass {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  border: none !important;
+  outline: none !important;
+  box-shadow: var(--glass-shadow) !important;
+  background: var(--glass-fill) !important;
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+.glass-translucent.glass,
+.liquid-glass-root .glass-translucent {
+  background: var(--glass-fill) !important;
+}
+
+.glass-translucent:hover,
+.glass-surface-hover.glass-translucent:hover {
+  background: var(--glass-fill-hover) !important;
+}
+
+.liquid-glass-root > div:has(.glass) {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.liquid-glass-root--centered .glass {
+  width: max-content;
+  max-width: 100%;
+}
+
+/* Floating navbar — pure CSS glass, no border/outline */
+.nav-glass-bar {
+  border: none;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  box-shadow:
+    0 16px 48px rgba(0, 0, 0, 0.18),
+    0 0 60px rgba(139, 92, 246, 0.08);
+}
+
+[data-theme="light"] .nav-glass-bar {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 12px 40px rgba(109, 40, 217, 0.08),
+    0 4px 24px rgba(15, 23, 42, 0.04);
+}
+
+/* Strip opaque fills from liquid-glass backdrop layer */
+.liquid-glass-root .glass__warp {
+  background: transparent !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-float-orb,
+  .animate-shimmer,
+  .animate-marquee,
+  .aurora-layer,
+  .hero-orbit-ring,
+  .hero-image-shine,
+  .btn-primary-glow::before {
+    animation: none;
+  }
+
+  .glass-surface-hover:hover {
+    transform: none;
+  }
+
+  .text-glow {
+    filter: none;
+  }
+}
