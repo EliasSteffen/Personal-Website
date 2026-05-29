@@ -9,6 +9,8 @@ import { ThemeToggle } from '@/ui/components/ThemeToggle'
 import { useServices } from '@/hooks/useServices'
 import { useDocumentMetadata } from '@/ui/hooks/useDocumentMetadata'
 import { AmbientBackground } from '@/ui/portfolio/AmbientBackground'
+import { useGlassContainer } from '@/ui/hooks/useGlassContainer'
+import { GlassContainerProvider } from '@/ui/theme/GlassContainerContext'
 import {
   BUTTON_PRIMARY,
   FOCUS_RING,
@@ -54,7 +56,23 @@ export function LoginPage() {
   }
 
   return (
-    <main className={`flex flex-col ${PAGE_SHELL}`}>
+    <GlassContainerProvider>
+      <LoginPageContent form={form} onSubmit={onSubmit} />
+    </GlassContainerProvider>
+  )
+}
+
+function LoginPageContent({
+  form,
+  onSubmit,
+}: {
+  form: ReturnType<typeof useForm<LoginValues>>
+  onSubmit: (values: LoginValues) => Promise<void>
+}) {
+  const glassContainer = useGlassContainer()
+
+  return (
+    <main ref={glassContainer} className={`flex flex-col ${PAGE_SHELL}`}>
       <AmbientBackground />
       <div className="absolute right-6 top-6 z-20">
         <ThemeToggle />

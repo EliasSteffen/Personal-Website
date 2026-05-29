@@ -7,19 +7,18 @@ import {
   ROUTES,
   ROUTE_TITLES,
 } from '@/config/constants'
+import { GlassChip } from '@/ui/components/GlassChip'
+import { GlassSurface } from '@/ui/components/GlassSurface'
 import { KineticText } from '@/ui/effects/KineticText'
 import { useDocumentMetadata } from '@/ui/hooks/useDocumentMetadata'
 import { HeroVisual } from '@/ui/portfolio/HeroVisual'
 import { useResolvedPortfolio } from '@/ui/portfolio/PublicPortfolioProvider'
 import { ScrollIndicator } from '@/ui/portfolio/ScrollIndicator'
-import { clsx } from 'clsx'
 import {
-  BORDER_SUBTLE,
-  BUTTON_GHOST,
   BUTTON_PRIMARY,
   DISPLAY_GRADIENT,
+  FOCUS_RING,
   LABEL_CAPS,
-  OUTLINE_CARD,
   SECTION_CONTAINER,
   SKELETON,
   TEXT_HEADING,
@@ -58,15 +57,18 @@ export function HomePage() {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8 }}
           >
-            <motion.p
-              className={`${LABEL_CAPS} inline-flex items-center gap-2 rounded-full border px-4 py-2 backdrop-blur-md ${BORDER_SUBTLE} bg-transparent`}
+            <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.1, duration: 0.5 }}
             >
-              <Sparkles className="size-3.5 text-violet-500" aria-hidden />
-              Portfolio · {new Date().getFullYear()}
-            </motion.p>
+              <GlassChip
+                contentClassName={`${LABEL_CAPS} inline-flex items-center gap-2 px-4 py-2`}
+              >
+                <Sparkles className="size-3.5 text-violet-500" aria-hidden />
+                Portfolio · {new Date().getFullYear()}
+              </GlassChip>
+            </motion.div>
 
             <h1 className="font-display mt-8 text-[clamp(2.5rem,7vw,4.25rem)] font-extrabold leading-[1.05] tracking-tight">
               <motion.span
@@ -104,7 +106,7 @@ export function HomePage() {
             </motion.p>
 
             <motion.div
-              className="mt-10 flex flex-wrap gap-4"
+              className="mt-10 flex flex-wrap items-center gap-4"
               initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.9, duration: 0.5 }}
@@ -113,9 +115,14 @@ export function HomePage() {
                 View work
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
-              <Link to={ROUTES.ABOUT} className={BUTTON_GHOST}>
-                My story
-              </Link>
+              <GlassChip>
+                <Link
+                  to={ROUTES.ABOUT}
+                  className={`inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-[var(--fg-body)] transition hover:text-[var(--fg-heading)] ${FOCUS_RING}`}
+                >
+                  My story
+                </Link>
+              </GlassChip>
             </motion.div>
 
             <div className="mt-14 grid gap-4 sm:grid-cols-3">
@@ -130,12 +137,12 @@ export function HomePage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 1 + index * 0.08, duration: 0.45 }}
                 >
-                  <div className="p-1">
+                  <GlassSurface variant="soft" stat hoverable className="px-4 py-5">
                     <p className={`text-3xl font-bold tabular-nums ${TEXT_HEADING}`}>
                       {isLoading ? '—' : stat.value}
                     </p>
                     <p className={`mt-1 text-sm ${TEXT_SUBTLE}`}>{stat.label}</p>
-                  </div>
+                  </GlassSurface>
                 </motion.div>
               ))}
             </div>
@@ -161,7 +168,11 @@ export function HomePage() {
 
       {featuredProject && !isLoading ? (
         <section className={`${SECTION_CONTAINER} py-10`}>
-          <div className={clsx(OUTLINE_CARD, 'overflow-hidden rounded-3xl')}>
+          <GlassSurface
+            variant="elevated"
+            hoverable
+            className="overflow-hidden rounded-3xl"
+          >
             <div className="grid md:grid-cols-2">
               {featuredProject.coverImageUrl ? (
                 <div className="relative min-h-[220px] md:min-h-[280px]">
@@ -189,27 +200,26 @@ export function HomePage() {
                 </Link>
               </div>
             </div>
-          </div>
+          </GlassSurface>
         </section>
       ) : null}
 
       {skillTags.length > 0 || isLoading ? (
-        <section
-          className={`relative overflow-hidden border-y py-10 ${BORDER_SUBTLE}`}
-          aria-label="Skills preview"
-        >
-          <div className="marquee-fade flex whitespace-nowrap">
-            <div className="animate-marquee flex gap-10 px-4">
-              {[...skillTags, ...skillTags].map((skill, index) => (
-                <span
-                  key={`${skill}-${index}`}
-                  className="font-display text-2xl font-semibold uppercase tracking-[0.2em] text-[var(--fg-subtle)] opacity-60"
-                >
-                  {skill}
-                </span>
-              ))}
+        <section className="relative py-6" aria-label="Skills preview">
+          <GlassSurface variant="soft" wrapperClassName="w-full" className="py-10">
+            <div className="marquee-fade flex whitespace-nowrap">
+              <div className="animate-marquee flex gap-10 px-4">
+                {[...skillTags, ...skillTags].map((skill, index) => (
+                  <span
+                    key={`${skill}-${index}`}
+                    className="font-display text-2xl font-semibold uppercase tracking-[0.2em] text-[var(--fg-subtle)] opacity-60"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
+          </GlassSurface>
         </section>
       ) : null}
 
@@ -239,30 +249,29 @@ export function HomePage() {
               transition={{ delay: index * 0.07, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className="h-full"
             >
-              <Link
-                to={link.to}
-                className={clsx(
-                  OUTLINE_CARD,
-                  'group flex h-full min-h-[160px] flex-col justify-between p-6',
-                )}
-              >
-                <span className="text-xs font-semibold uppercase tracking-widest text-violet-500">
-                  0{index + 1}
-                </span>
-                <div>
-                  <h3
-                    className={`font-display text-xl font-semibold transition group-hover:text-violet-600 ${TEXT_HEADING}`}
-                  >
-                    {link.label}
-                  </h3>
-                  <span
-                    className={`mt-3 inline-flex items-center gap-1 text-sm transition group-hover:translate-x-1 group-hover:text-cyan-600 ${TEXT_SUBTLE}`}
-                  >
-                    Enter
-                    <ArrowRight className="size-3.5" />
+              <GlassSurface variant="soft" hoverable className="h-full min-h-[160px] rounded-2xl">
+                <Link
+                  to={link.to}
+                  className="group flex h-full flex-col justify-between p-6"
+                >
+                  <span className="text-xs font-semibold uppercase tracking-widest text-violet-500">
+                    0{index + 1}
                   </span>
-                </div>
-              </Link>
+                  <div>
+                    <h3
+                      className={`font-display text-xl font-semibold transition group-hover:text-violet-600 ${TEXT_HEADING}`}
+                    >
+                      {link.label}
+                    </h3>
+                    <span
+                      className={`mt-3 inline-flex items-center gap-1 text-sm transition group-hover:translate-x-1 group-hover:text-cyan-600 ${TEXT_SUBTLE}`}
+                    >
+                      Enter
+                      <ArrowRight className="size-3.5" />
+                    </span>
+                  </div>
+                </Link>
+              </GlassSurface>
             </motion.div>
           ))}
         </div>

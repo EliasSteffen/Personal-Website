@@ -1,11 +1,12 @@
-import { Link } from 'react-router-dom'
 import type { PropsWithChildren } from 'react'
-import { ROUTES } from '@/config/constants'
-import { LiquidSurface } from '@/ui/components/LiquidSurface'
+import { GlassSurface } from '@/ui/components/GlassSurface'
+import { useGlassOverLight } from '@/ui/hooks/useGlassOverLight'
+import { AdminSectionNav } from '@/ui/admin/AdminSectionNav'
 import {
-  FOCUS_RING,
-  ADMIN_PAGE_BACKGROUND,
+  LABEL_CAPS,
   SECTION_CONTAINER,
+  TEXT_HEADING,
+  TEXT_MUTED,
 } from '@/ui/theme/tokens'
 
 interface AdminLayoutProps extends PropsWithChildren {
@@ -14,32 +15,28 @@ interface AdminLayoutProps extends PropsWithChildren {
 }
 
 export function AdminLayout({ heading, description, children }: AdminLayoutProps) {
+  const overLight = useGlassOverLight()
+
   return (
-    <div className={`py-10 ${ADMIN_PAGE_BACKGROUND}`}>
-      <header className={`${SECTION_CONTAINER} mb-6`}>
-        <LiquidSurface variant="elevated" className="rounded-[1.75rem] p-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
-                Owner CMS
-              </p>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
-                {heading}
-              </h1>
-              <p className="mt-2 max-w-3xl text-sm text-slate-600">{description}</p>
-            </div>
-            <LiquidSurface variant="default" centered cornerRadius={999} className="px-1 py-1">
-              <Link
-                className={`inline-flex rounded-full bg-transparent px-4 py-2 text-sm font-semibold text-slate-900 transition hover:bg-white/30 ${FOCUS_RING}`}
-                to={ROUTES.HOME}
-              >
-                View public site
-              </Link>
-            </LiquidSurface>
-          </div>
-        </LiquidSurface>
+    <div className={`${SECTION_CONTAINER} relative z-10 py-8 md:py-10`}>
+      <header className="mb-6">
+        <GlassSurface
+          variant="elevated"
+          overLight={overLight}
+          cornerRadius={20}
+          className="w-full p-6"
+        >
+          <p className={LABEL_CAPS}>Owner CMS</p>
+          <h1 className={`mt-2 text-3xl font-semibold tracking-tight ${TEXT_HEADING}`}>
+            {heading}
+          </h1>
+          <p className={`mt-2 max-w-3xl text-sm ${TEXT_MUTED}`}>{description}</p>
+        </GlassSurface>
       </header>
-      <main className={`${SECTION_CONTAINER} space-y-6`}>{children}</main>
+
+      <AdminSectionNav />
+
+      <div className="space-y-6">{children}</div>
     </div>
   )
 }

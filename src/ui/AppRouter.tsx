@@ -10,6 +10,7 @@ import { ExperiencePage } from '@/ui/pages/portfolio/ExperiencePage'
 import { HomePage } from '@/ui/pages/portfolio/HomePage'
 import { ProjectsPage } from '@/ui/pages/portfolio/ProjectsPage'
 import { NotFoundPage } from '@/ui/pages/NotFoundPage'
+import { AdminSiteLayout } from '@/ui/portfolio/AdminSiteLayout'
 import { PortfolioLayout } from '@/ui/portfolio/PortfolioLayout'
 import { ProtectedRoute } from '@/ui/routes/ProtectedRoute'
 
@@ -54,14 +55,16 @@ export function AppRouter() {
           <Route path="credentials" element={<CredentialsPage />} />
         </Route>
         <Route path={ROUTES.LOGIN} element={<LoginPage />} />
-        <Route
-          path={ROUTES.ADMIN}
-          element={
-            <ProtectedRoute>
-              <AdminPage />
-            </ProtectedRoute>
-          }
-        />
+        <Route element={<AdminSiteLayout />}>
+          <Route
+            path={ROUTES.ADMIN}
+            element={
+              <ProtectedRoute>
+                <AdminPage />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
         <Route path={ROUTES.NOT_FOUND} element={<NotFoundPage />} />
       </Routes>
     </Suspense>

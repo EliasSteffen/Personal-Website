@@ -1,15 +1,21 @@
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { format, parseISO } from 'date-fns'
 import { useNavigate } from 'react-router-dom'
-import { APP_TITLE, ROUTES } from '@/config/constants'
+import { ADMIN_SECTION_IDS, APP_TITLE, ROUTES } from '@/config/constants'
 import { useServices } from '@/hooks/useServices'
-import { PageStatusCard } from '@/ui/components/PageStatusCard'
-import { LiquidSurface } from '@/ui/components/LiquidSurface'
+import { GlassSurface } from '@/ui/components/GlassSurface'
 import { useDocumentMetadata } from '@/ui/hooks/useDocumentMetadata'
 import { useAdminCms } from '@/ui/hooks/useAdminCms'
+import {
+  AdminActionButton,
+  AdminEntitySelect,
+  AdminField,
+  AdminSectionCard,
+  adminInputClass,
+} from '@/ui/admin/admin-glass'
 import { AdminLayout } from '@/ui/admin/AdminLayout'
 import { Dashboard } from '@/ui/admin/Dashboard'
 import {
@@ -33,107 +39,21 @@ import {
 } from '@/ui/admin/admin-form-schemas'
 import {
   FOCUS_RING,
+  TEXT_BODY,
+  TEXT_HEADING,
+  TEXT_MUTED,
 } from '@/ui/theme/tokens'
 
 function dateInputFromIso(iso: string): string {
   return format(parseISO(iso), 'yyyy-MM-dd')
 }
 
-function SectionCard({
-  title,
-  description,
-  children,
-}: {
-  title: string
-  description: string
-  children: ReactNode
-}) {
-  return (
-    <LiquidSurface variant="elevated" className="rounded-[1.75rem] p-5 sm:p-6">
-      <section>
-        <header className="mb-4">
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900">{title}</h2>
-          <p className="mt-1 text-sm text-slate-600">{description}</p>
-        </header>
-        {children}
-      </section>
-    </LiquidSurface>
-  )
-}
-
 function ErrorText({ message }: { message: string | undefined }) {
   if (!message) {
     return null
   }
-  return <p className="mt-1 text-xs text-rose-700">{message}</p>
+  return <p className="mt-1 text-xs text-rose-500">{message}</p>
 }
-
-function Field({
-  label,
-  htmlFor,
-  children,
-}: {
-  label: string
-  htmlFor: string
-  children: React.ReactNode
-}) {
-  return (
-    <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-800">
-      {label}
-      <LiquidSurface
-        variant="soft"
-        wrapperClassName="mt-1"
-        className="px-1 py-1"
-        cornerRadius={999}
-      >
-        <div>{children}</div>
-      </LiquidSurface>
-    </label>
-  )
-}
-
-interface ActionButtonProps {
-  children: ReactNode
-  type?: 'button' | 'submit'
-  onClick?: () => void
-  disabled?: boolean
-  tone?: 'default' | 'danger'
-}
-
-function ActionButton({
-  children,
-  type = 'button',
-  onClick,
-  disabled = false,
-  tone = 'default',
-}: ActionButtonProps) {
-  const toneClass =
-    tone === 'danger'
-      ? 'text-rose-700 hover:bg-rose-100/45'
-      : 'text-slate-900 hover:bg-white/30'
-
-  return (
-    <LiquidSurface
-      variant="default"
-      centered
-      wrapperClassName="inline-block"
-      className="px-1 py-1"
-      cornerRadius={999}
-    >
-      <button
-        type={type}
-        onClick={onClick}
-        disabled={disabled}
-        className={`rounded-full bg-transparent px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-70 ${toneClass} ${FOCUS_RING}`}
-      >
-        {children}
-      </button>
-    </LiquidSurface>
-  )
-}
-
-const inputClass =
-  `w-full rounded-full bg-transparent px-4 py-2 text-sm text-slate-900 placeholder:text-slate-500 ${FOCUS_RING}`
 
 export function AdminPage() {
   const navigate = useNavigate()
@@ -342,20 +262,32 @@ export function AdminPage() {
 
   if (cms.loading) {
     return (
-      <PageStatusCard
-        title="Loading admin CMS"
+      <AdminLayout
+        heading="Admin CMS"
         description="Fetching live content from backend services."
-      />
+      >
+        <GlassSurface variant="elevated" className="rounded-2xl p-8">
+          <p className={TEXT_MUTED}>Loading admin CMS…</p>
+        </GlassSurface>
+      </AdminLayout>
     )
   }
 
   if (cms.error) {
     return (
-      <PageStatusCard
-        title="Something went wrong..."
-        description={cms.error}
-        actionLabel="Back to portfolio"
-      />
+      <AdminLayout heading="Admin CMS" description="Unable to load CMS data.">
+        <GlassSurface variant="elevated" className="rounded-2xl p-8">
+          <h2 className={`text-lg font-semibold ${TEXT_HEADING}`}>Something went wrong</h2>
+          <p className={`mt-2 text-sm ${TEXT_MUTED}`}>{cms.error}</p>
+          <button
+            type="button"
+            className={`mt-4 text-sm font-semibold underline ${TEXT_BODY} ${FOCUS_RING}`}
+            onClick={() => navigate(ROUTES.HOME)}
+          >
+            Back to portfolio
+          </button>
+        </GlassSurface>
+      </AdminLayout>
     )
   }
 
@@ -365,8 +297,8 @@ export function AdminPage() {
       description="Manage public portfolio entities with strict validation and owner-only workflows."
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-600">Content loaded.</p>
-        <ActionButton onClick={() => void handleSignOut()}>Sign out</ActionButton>
+        <p className={`text-sm ${TEXT_MUTED}`}>Content loaded.</p>
+        <AdminActionButton onClick={() => void handleSignOut()}>Sign out</AdminActionButton>
       </div>
 
       <Dashboard
@@ -378,142 +310,164 @@ export function AdminPage() {
         }}
       />
 
-      <SectionCard title="Profile" description="Edit main profile content.">
+      <AdminSectionCard
+        id={ADMIN_SECTION_IDS.PROFILE}
+        title="Profile"
+        description="Edit main profile content."
+      >
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={profileForm.handleSubmit(submitProfile)} noValidate>
-          <Field label="ID" htmlFor="profile-id">
-            <input id="profile-id" className={inputClass} {...profileForm.register('id')} />
+          <AdminField label="ID" htmlFor="profile-id">
+            <input id="profile-id" className={adminInputClass} {...profileForm.register('id')} />
             <ErrorText message={profileForm.formState.errors.id?.message} />
-          </Field>
-          <Field label="Full name" htmlFor="profile-full-name">
-            <input id="profile-full-name" className={inputClass} {...profileForm.register('fullName')} />
+          </AdminField>
+          <AdminField label="Full name" htmlFor="profile-full-name">
+            <input id="profile-full-name" className={adminInputClass} {...profileForm.register('fullName')} />
             <ErrorText message={profileForm.formState.errors.fullName?.message} />
-          </Field>
-          <Field label="Title" htmlFor="profile-title">
-            <input id="profile-title" className={inputClass} {...profileForm.register('title')} />
+          </AdminField>
+          <AdminField label="Title" htmlFor="profile-title">
+            <input id="profile-title" className={adminInputClass} {...profileForm.register('title')} />
             <ErrorText message={profileForm.formState.errors.title?.message} />
-          </Field>
-          <Field label="Location" htmlFor="profile-location">
-            <input id="profile-location" className={inputClass} {...profileForm.register('location')} />
+          </AdminField>
+          <AdminField label="Location" htmlFor="profile-location">
+            <input id="profile-location" className={adminInputClass} {...profileForm.register('location')} />
             <ErrorText message={profileForm.formState.errors.location?.message} />
-          </Field>
+          </AdminField>
           <div className="sm:col-span-2">
-            <Field label="Bio" htmlFor="profile-bio">
-              <textarea id="profile-bio" rows={4} className={inputClass} {...profileForm.register('bio')} />
+            <AdminField label="Bio" htmlFor="profile-bio">
+              <textarea id="profile-bio" rows={4} className={adminInputClass} {...profileForm.register('bio')} />
               <ErrorText message={profileForm.formState.errors.bio?.message} />
-            </Field>
+            </AdminField>
           </div>
           <div className="sm:col-span-2">
-            <Field label="Avatar URL" htmlFor="profile-avatar">
-              <input id="profile-avatar" className={inputClass} {...profileForm.register('avatarUrl')} />
+            <AdminField label="Avatar URL" htmlFor="profile-avatar">
+              <input id="profile-avatar" className={adminInputClass} {...profileForm.register('avatarUrl')} />
               <ErrorText message={profileForm.formState.errors.avatarUrl?.message} />
-            </Field>
+            </AdminField>
           </div>
-          <ActionButton type="submit" disabled={profileForm.formState.isSubmitting}>
+          <AdminActionButton type="submit" disabled={profileForm.formState.isSubmitting}>
             {profileForm.formState.isSubmitting ? 'Saving...' : 'Save profile'}
-          </ActionButton>
+          </AdminActionButton>
         </form>
-      </SectionCard>
+      </AdminSectionCard>
 
-      <SectionCard title="Projects" description="Manage featured and regular projects.">
+      <AdminSectionCard
+        id={ADMIN_SECTION_IDS.PROJECTS}
+        title="Projects"
+        description="Manage featured and regular projects."
+      >
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <LiquidSurface variant="soft" centered cornerRadius={999} className="px-1 py-1">
-            <select value={selectedProjectId} onChange={(event) => setSelectedProjectId(event.target.value)} className={`${inputClass} max-w-xs`}>
+          <AdminEntitySelect>
+            <select value={selectedProjectId} onChange={(event) => setSelectedProjectId(event.target.value)} className={adminInputClass}>
               <option value="">Create new project</option>
               {cms.data.projects.map((project) => (
                 <option key={project.id} value={project.id}>{project.name}</option>
               ))}
             </select>
-          </LiquidSurface>
+          </AdminEntitySelect>
           {selectedProject ? (
-            <ActionButton type="button" tone="danger" onClick={() => void cms.removeProject(selectedProject.id).then(cms.refresh)}>
+            <AdminActionButton type="button" tone="danger" onClick={() => void cms.removeProject(selectedProject.id).then(cms.refresh)}>
               Delete selected
-            </ActionButton>
+            </AdminActionButton>
           ) : null}
         </div>
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={projectForm.handleSubmit(submitProject)} noValidate>
-          <Field label="ID" htmlFor="project-id"><input id="project-id" className={inputClass} {...projectForm.register('id')} /><ErrorText message={projectForm.formState.errors.id?.message} /></Field>
-          <Field label="Name" htmlFor="project-name"><input id="project-name" className={inputClass} {...projectForm.register('name')} /><ErrorText message={projectForm.formState.errors.name?.message} /></Field>
+          <AdminField label="ID" htmlFor="project-id"><input id="project-id" className={adminInputClass} {...projectForm.register('id')} /><ErrorText message={projectForm.formState.errors.id?.message} /></AdminField>
+          <AdminField label="Name" htmlFor="project-name"><input id="project-name" className={adminInputClass} {...projectForm.register('name')} /><ErrorText message={projectForm.formState.errors.name?.message} /></AdminField>
           <div className="sm:col-span-2">
-            <Field label="Summary" htmlFor="project-summary"><textarea id="project-summary" rows={3} className={inputClass} {...projectForm.register('summary')} /><ErrorText message={projectForm.formState.errors.summary?.message} /></Field>
+            <AdminField label="Summary" htmlFor="project-summary"><textarea id="project-summary" rows={3} className={adminInputClass} {...projectForm.register('summary')} /><ErrorText message={projectForm.formState.errors.summary?.message} /></AdminField>
           </div>
-          <Field label="Tags (comma separated)" htmlFor="project-tags"><input id="project-tags" className={inputClass} {...projectForm.register('tagsInput')} /><ErrorText message={projectForm.formState.errors.tagsInput?.message} /></Field>
-          <Field label="Start date" htmlFor="project-start"><input id="project-start" type="date" className={inputClass} {...projectForm.register('startDate')} /><ErrorText message={projectForm.formState.errors.startDate?.message} /></Field>
-          <Field label="End date" htmlFor="project-end"><input id="project-end" type="date" className={inputClass} {...projectForm.register('endDate')} /></Field>
-          <Field label="Repository URL" htmlFor="project-repo"><input id="project-repo" className={inputClass} {...projectForm.register('repositoryUrl')} /><ErrorText message={projectForm.formState.errors.repositoryUrl?.message} /></Field>
-          <Field label="Live URL" htmlFor="project-live"><input id="project-live" className={inputClass} {...projectForm.register('liveUrl')} /><ErrorText message={projectForm.formState.errors.liveUrl?.message} /></Field>
+          <AdminField label="Tags (comma separated)" htmlFor="project-tags"><input id="project-tags" className={adminInputClass} {...projectForm.register('tagsInput')} /><ErrorText message={projectForm.formState.errors.tagsInput?.message} /></AdminField>
+          <AdminField label="Start date" htmlFor="project-start"><input id="project-start" type="date" className={adminInputClass} {...projectForm.register('startDate')} /><ErrorText message={projectForm.formState.errors.startDate?.message} /></AdminField>
+          <AdminField label="End date" htmlFor="project-end"><input id="project-end" type="date" className={adminInputClass} {...projectForm.register('endDate')} /></AdminField>
+          <AdminField label="Repository URL" htmlFor="project-repo"><input id="project-repo" className={adminInputClass} {...projectForm.register('repositoryUrl')} /><ErrorText message={projectForm.formState.errors.repositoryUrl?.message} /></AdminField>
+          <AdminField label="Live URL" htmlFor="project-live"><input id="project-live" className={adminInputClass} {...projectForm.register('liveUrl')} /><ErrorText message={projectForm.formState.errors.liveUrl?.message} /></AdminField>
           <div className="sm:col-span-2 flex items-center gap-2">
             <input id="project-featured" type="checkbox" className={FOCUS_RING} {...projectForm.register('featured')} />
-            <label htmlFor="project-featured" className="text-sm font-medium text-slate-800">Featured project</label>
+            <label htmlFor="project-featured" className={`text-sm font-medium ${TEXT_BODY}`}>
+              Featured project
+            </label>
           </div>
-          <ActionButton type="submit" disabled={projectForm.formState.isSubmitting}>
+          <AdminActionButton type="submit" disabled={projectForm.formState.isSubmitting}>
             {projectForm.formState.isSubmitting ? 'Saving...' : 'Save project'}
-          </ActionButton>
+          </AdminActionButton>
         </form>
-      </SectionCard>
+      </AdminSectionCard>
 
-      <SectionCard title="Experiences" description="Manage timeline experience entries.">
+      <AdminSectionCard
+        id={ADMIN_SECTION_IDS.EXPERIENCES}
+        title="Experiences"
+        description="Manage timeline experience entries."
+      >
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <LiquidSurface variant="soft" centered cornerRadius={999} className="px-1 py-1">
-            <select value={selectedExperienceId} onChange={(event) => setSelectedExperienceId(event.target.value)} className={`${inputClass} max-w-xs`}>
+          <AdminEntitySelect>
+            <select value={selectedExperienceId} onChange={(event) => setSelectedExperienceId(event.target.value)} className={adminInputClass}>
               <option value="">Create new experience</option>
               {cms.data.experiences.map((experience) => (
                 <option key={experience.id} value={experience.id}>{experience.role} · {experience.organization}</option>
               ))}
             </select>
-          </LiquidSurface>
+          </AdminEntitySelect>
           {selectedExperience ? (
-            <ActionButton type="button" tone="danger" onClick={() => void cms.removeExperience(selectedExperience.id).then(cms.refresh)}>
+            <AdminActionButton type="button" tone="danger" onClick={() => void cms.removeExperience(selectedExperience.id).then(cms.refresh)}>
               Delete selected
-            </ActionButton>
+            </AdminActionButton>
           ) : null}
         </div>
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={experienceForm.handleSubmit(submitExperience)} noValidate>
-          <Field label="ID" htmlFor="experience-id"><input id="experience-id" className={inputClass} {...experienceForm.register('id')} /><ErrorText message={experienceForm.formState.errors.id?.message} /></Field>
-          <Field label="Organization" htmlFor="experience-org"><input id="experience-org" className={inputClass} {...experienceForm.register('organization')} /><ErrorText message={experienceForm.formState.errors.organization?.message} /></Field>
-          <Field label="Role" htmlFor="experience-role"><input id="experience-role" className={inputClass} {...experienceForm.register('role')} /><ErrorText message={experienceForm.formState.errors.role?.message} /></Field>
-          <Field label="Start date" htmlFor="experience-start"><input id="experience-start" type="date" className={inputClass} {...experienceForm.register('startDate')} /><ErrorText message={experienceForm.formState.errors.startDate?.message} /></Field>
-          <Field label="End date" htmlFor="experience-end"><input id="experience-end" type="date" className={inputClass} {...experienceForm.register('endDate')} /></Field>
+          <AdminField label="ID" htmlFor="experience-id"><input id="experience-id" className={adminInputClass} {...experienceForm.register('id')} /><ErrorText message={experienceForm.formState.errors.id?.message} /></AdminField>
+          <AdminField label="Organization" htmlFor="experience-org"><input id="experience-org" className={adminInputClass} {...experienceForm.register('organization')} /><ErrorText message={experienceForm.formState.errors.organization?.message} /></AdminField>
+          <AdminField label="Role" htmlFor="experience-role"><input id="experience-role" className={adminInputClass} {...experienceForm.register('role')} /><ErrorText message={experienceForm.formState.errors.role?.message} /></AdminField>
+          <AdminField label="Start date" htmlFor="experience-start"><input id="experience-start" type="date" className={adminInputClass} {...experienceForm.register('startDate')} /><ErrorText message={experienceForm.formState.errors.startDate?.message} /></AdminField>
+          <AdminField label="End date" htmlFor="experience-end"><input id="experience-end" type="date" className={adminInputClass} {...experienceForm.register('endDate')} /></AdminField>
           <div className="sm:col-span-2">
-            <Field label="Highlights (comma separated)" htmlFor="experience-highlights"><textarea id="experience-highlights" rows={3} className={inputClass} {...experienceForm.register('highlightsInput')} /><ErrorText message={experienceForm.formState.errors.highlightsInput?.message} /></Field>
+            <AdminField label="Highlights (comma separated)" htmlFor="experience-highlights"><textarea id="experience-highlights" rows={3} className={adminInputClass} {...experienceForm.register('highlightsInput')} /><ErrorText message={experienceForm.formState.errors.highlightsInput?.message} /></AdminField>
           </div>
-          <ActionButton type="submit" disabled={experienceForm.formState.isSubmitting}>
+          <AdminActionButton type="submit" disabled={experienceForm.formState.isSubmitting}>
             {experienceForm.formState.isSubmitting ? 'Saving...' : 'Save experience'}
-          </ActionButton>
+          </AdminActionButton>
         </form>
-      </SectionCard>
+      </AdminSectionCard>
 
-      <SectionCard title="Certificates" description="Manage certificates and optional certificate images.">
+      <AdminSectionCard
+        id={ADMIN_SECTION_IDS.CERTIFICATES}
+        title="Certificates"
+        description="Manage certificates and optional certificate images."
+      >
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <LiquidSurface variant="soft" centered cornerRadius={999} className="px-1 py-1">
-            <select value={selectedCertificateId} onChange={(event) => setSelectedCertificateId(event.target.value)} className={`${inputClass} max-w-xs`}>
+          <AdminEntitySelect>
+            <select value={selectedCertificateId} onChange={(event) => setSelectedCertificateId(event.target.value)} className={adminInputClass}>
               <option value="">Create new certificate</option>
               {cms.data.certificates.map((certificate) => (
                 <option key={certificate.id} value={certificate.id}>{certificate.name}</option>
               ))}
             </select>
-          </LiquidSurface>
+          </AdminEntitySelect>
           {selectedCertificate ? (
-            <ActionButton type="button" tone="danger" onClick={() => void cms.removeCertificate(selectedCertificate.id).then(cms.refresh)}>
+            <AdminActionButton type="button" tone="danger" onClick={() => void cms.removeCertificate(selectedCertificate.id).then(cms.refresh)}>
               Delete selected
-            </ActionButton>
+            </AdminActionButton>
           ) : null}
         </div>
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={certificateForm.handleSubmit(submitCertificate)} noValidate>
-          <Field label="ID" htmlFor="certificate-id"><input id="certificate-id" className={inputClass} {...certificateForm.register('id')} /><ErrorText message={certificateForm.formState.errors.id?.message} /></Field>
-          <Field label="Name" htmlFor="certificate-name"><input id="certificate-name" className={inputClass} {...certificateForm.register('name')} /><ErrorText message={certificateForm.formState.errors.name?.message} /></Field>
-          <Field label="Issuer" htmlFor="certificate-issuer"><input id="certificate-issuer" className={inputClass} {...certificateForm.register('issuer')} /><ErrorText message={certificateForm.formState.errors.issuer?.message} /></Field>
-          <Field label="Issued at" htmlFor="certificate-issued"><input id="certificate-issued" type="date" className={inputClass} {...certificateForm.register('issuedAt')} /><ErrorText message={certificateForm.formState.errors.issuedAt?.message} /></Field>
-          <Field label="Credential URL" htmlFor="certificate-url"><input id="certificate-url" className={inputClass} {...certificateForm.register('credentialUrl')} /><ErrorText message={certificateForm.formState.errors.credentialUrl?.message} /></Field>
-          <ActionButton type="submit" disabled={certificateForm.formState.isSubmitting}>
+          <AdminField label="ID" htmlFor="certificate-id"><input id="certificate-id" className={adminInputClass} {...certificateForm.register('id')} /><ErrorText message={certificateForm.formState.errors.id?.message} /></AdminField>
+          <AdminField label="Name" htmlFor="certificate-name"><input id="certificate-name" className={adminInputClass} {...certificateForm.register('name')} /><ErrorText message={certificateForm.formState.errors.name?.message} /></AdminField>
+          <AdminField label="Issuer" htmlFor="certificate-issuer"><input id="certificate-issuer" className={adminInputClass} {...certificateForm.register('issuer')} /><ErrorText message={certificateForm.formState.errors.issuer?.message} /></AdminField>
+          <AdminField label="Issued at" htmlFor="certificate-issued"><input id="certificate-issued" type="date" className={adminInputClass} {...certificateForm.register('issuedAt')} /><ErrorText message={certificateForm.formState.errors.issuedAt?.message} /></AdminField>
+          <AdminField label="Credential URL" htmlFor="certificate-url"><input id="certificate-url" className={adminInputClass} {...certificateForm.register('credentialUrl')} /><ErrorText message={certificateForm.formState.errors.credentialUrl?.message} /></AdminField>
+          <AdminActionButton type="submit" disabled={certificateForm.formState.isSubmitting}>
             {certificateForm.formState.isSubmitting ? 'Saving...' : 'Save certificate'}
-          </ActionButton>
+          </AdminActionButton>
         </form>
-      </SectionCard>
+      </AdminSectionCard>
 
-      <SectionCard title="Skills" description="Manage skill categories and ordering field.">
+      <AdminSectionCard
+        id={ADMIN_SECTION_IDS.SKILLS}
+        title="Skills"
+        description="Manage skill categories and ordering field."
+      >
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <LiquidSurface variant="soft" centered cornerRadius={999} className="px-1 py-1">
-            <select value={selectedSkillId} onChange={(event) => setSelectedSkillId(event.target.value)} className={`${inputClass} max-w-xs`}>
+          <AdminEntitySelect>
+            <select value={selectedSkillId} onChange={(event) => setSelectedSkillId(event.target.value)} className={adminInputClass}>
               <option value="">Create new skill category</option>
               {[...cms.data.skills]
                 .sort((left, right) => left.order - right.order)
@@ -521,25 +475,25 @@ export function AdminPage() {
                   <option key={skill.id} value={skill.id}>{skill.order}. {skill.name}</option>
                 ))}
             </select>
-          </LiquidSurface>
+          </AdminEntitySelect>
           {selectedSkillCategory ? (
-            <ActionButton type="button" tone="danger" onClick={() => void cms.removeSkillCategory(selectedSkillCategory.id).then(cms.refresh)}>
+            <AdminActionButton type="button" tone="danger" onClick={() => void cms.removeSkillCategory(selectedSkillCategory.id).then(cms.refresh)}>
               Delete selected
-            </ActionButton>
+            </AdminActionButton>
           ) : null}
         </div>
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={skillCategoryForm.handleSubmit(submitSkillCategory)} noValidate>
-          <Field label="ID" htmlFor="skill-id"><input id="skill-id" className={inputClass} {...skillCategoryForm.register('id')} /><ErrorText message={skillCategoryForm.formState.errors.id?.message} /></Field>
-          <Field label="Name" htmlFor="skill-name"><input id="skill-name" className={inputClass} {...skillCategoryForm.register('name')} /><ErrorText message={skillCategoryForm.formState.errors.name?.message} /></Field>
-          <Field label="Order" htmlFor="skill-order"><input id="skill-order" type="number" min={0} className={inputClass} {...skillCategoryForm.register('order', { valueAsNumber: true })} /><ErrorText message={skillCategoryForm.formState.errors.order?.message} /></Field>
+          <AdminField label="ID" htmlFor="skill-id"><input id="skill-id" className={adminInputClass} {...skillCategoryForm.register('id')} /><ErrorText message={skillCategoryForm.formState.errors.id?.message} /></AdminField>
+          <AdminField label="Name" htmlFor="skill-name"><input id="skill-name" className={adminInputClass} {...skillCategoryForm.register('name')} /><ErrorText message={skillCategoryForm.formState.errors.name?.message} /></AdminField>
+          <AdminField label="Order" htmlFor="skill-order"><input id="skill-order" type="number" min={0} className={adminInputClass} {...skillCategoryForm.register('order', { valueAsNumber: true })} /><ErrorText message={skillCategoryForm.formState.errors.order?.message} /></AdminField>
           <div className="sm:col-span-2">
-            <Field label="Skills (comma separated)" htmlFor="skill-items"><textarea id="skill-items" rows={3} className={inputClass} {...skillCategoryForm.register('skillsInput')} /><ErrorText message={skillCategoryForm.formState.errors.skillsInput?.message} /></Field>
+            <AdminField label="Skills (comma separated)" htmlFor="skill-items"><textarea id="skill-items" rows={3} className={adminInputClass} {...skillCategoryForm.register('skillsInput')} /><ErrorText message={skillCategoryForm.formState.errors.skillsInput?.message} /></AdminField>
           </div>
-          <ActionButton type="submit" disabled={skillCategoryForm.formState.isSubmitting}>
+          <AdminActionButton type="submit" disabled={skillCategoryForm.formState.isSubmitting}>
             {skillCategoryForm.formState.isSubmitting ? 'Saving...' : 'Save skill category'}
-          </ActionButton>
+          </AdminActionButton>
         </form>
-      </SectionCard>
+      </AdminSectionCard>
     </AdminLayout>
   )
 }

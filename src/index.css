@@ -33,9 +33,16 @@
     #c4b5fd 45%,
     #67e8f9 100%
   );
-  --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  --glass-shadow: 0 14px 44px rgba(0, 0, 0, 0.34);
+  --glass-elevated-shadow: 0 20px 56px rgba(0, 0, 0, 0.4);
+  --glass-rim-light: rgba(255, 255, 255, 0.45);
+  --glass-rim-shadow: rgba(0, 0, 0, 0.35);
+  --glass-blur: 10px;
+  --glass-saturate: 125%;
   --glass-fill: rgba(255, 255, 255, 0.04);
   --glass-fill-hover: rgba(255, 255, 255, 0.07);
+  --glass-chip-fill: color-mix(in srgb, var(--page-bg) 82%, transparent);
+  --glass-chip-blur: 2px;
   --spotlight-color: rgba(139, 92, 246, 0.14);
   --hero-burst: radial-gradient(
     ellipse 120% 90% at 30% -10%,
@@ -55,7 +62,7 @@
   --border-subtle: rgb(255 255 255 / 0.65);
   --border-strong: rgb(255 255 255 / 0.85);
   --header-bg: rgb(248 251 255 / 0.8);
-  --nav-pill-bg: rgb(255 255 255 / 0.35);
+  --nav-pill-bg: rgb(255 255 255 / 0.08);
   --surface-muted: rgb(255 255 255 / 0.12);
   --surface-hover: rgb(255 255 255 / 0.2);
   --accent-label: rgb(109 40 217 / 0.85);
@@ -68,8 +75,15 @@
     #0891b2 100%
   );
   --glass-shadow: 0 14px 40px rgba(15, 23, 42, 0.12);
-  --glass-fill: rgba(255, 255, 255, 0.06);
-  --glass-fill-hover: rgba(255, 255, 255, 0.1);
+  --glass-elevated-shadow: 0 18px 48px rgba(109, 40, 217, 0.14);
+  --glass-rim-light: rgba(255, 255, 255, 0.75);
+  --glass-rim-shadow: rgba(15, 23, 42, 0.08);
+  --glass-blur: 10px;
+  --glass-saturate: 125%;
+  --glass-fill: rgba(255, 255, 255, 0.03);
+  --glass-fill-hover: rgba(255, 255, 255, 0.06);
+  --glass-chip-fill: color-mix(in srgb, var(--header-bg) 88%, white);
+  --glass-chip-blur: 2px;
   --spotlight-color: rgba(109, 40, 217, 0.12);
   --hero-burst: radial-gradient(
     ellipse 120% 90% at 30% -10%,
@@ -368,98 +382,202 @@ body {
   background-color: rgb(236 72 153 / 0.1);
 }
 
+.admin-ambient .hero-burst,
+.admin-ambient .aurora-layer {
+  opacity: 0.45;
+}
+
 /*
- * liquid-glass-react defaults to left:50% / top:50% + translate(-50%,-50%),
- * which breaks normal document flow. These rules reset layout while keeping the effect.
+ * liquid-glass-react positions layers at top/left 50% + translate(-50%).
+ * Stack layers in a grid and reset to in-flow so parents keep their height.
  */
 .liquid-glass-root {
   position: relative;
-  width: 100%;
+  display: grid;
   max-width: 100%;
-  isolation: isolate;
+}
+
+.liquid-glass-root--block {
+  width: 100%;
+}
+
+.liquid-glass-root--inline {
+  display: inline-grid;
+  width: fit-content;
+  max-width: 100%;
+  vertical-align: middle;
 }
 
 .liquid-glass-root--centered {
-  display: flex;
-  justify-content: center;
+  justify-self: center;
+  margin-inline: auto;
 }
 
-.liquid-glass-root > div:has(.glass) {
-  position: relative !important;
-  top: auto !important;
-  left: auto !important;
-  right: auto !important;
-  bottom: auto !important;
-  transform: none !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 !important;
+.liquid-glass-root > * {
+  grid-area: 1 / 1;
 }
 
-.liquid-glass-root--centered > div:has(.glass) {
-  width: max-content !important;
-  max-width: 100% !important;
-}
-
-.liquid-glass-root > div:not(:has(.glass)),
-.liquid-glass-root > span {
+/* Hide library overLight tint divs only */
+.liquid-glass-root > div:not(:has(.glass)) {
   display: none !important;
 }
 
-.liquid-glass-root .glass {
-  display: flex;
-  width: 100%;
-  max-width: 100%;
-  border: none !important;
-  outline: none !important;
-  box-shadow: var(--glass-shadow) !important;
-  background: var(--glass-fill) !important;
-  backdrop-filter: blur(20px) saturate(160%);
-}
-
-.glass-translucent.glass,
-.liquid-glass-root .glass-translucent {
-  background: var(--glass-fill) !important;
-}
-
-.glass-translucent:hover,
-.glass-surface-hover.glass-translucent:hover {
-  background: var(--glass-fill-hover) !important;
+.liquid-glass-root > div:has(.glass),
+.liquid-glass-root > span {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100%;
+  margin: 0 !important;
+  transform: none !important;
+  pointer-events: none;
+  justify-self: stretch;
+  align-self: stretch;
 }
 
 .liquid-glass-root > div:has(.glass) {
+  pointer-events: auto;
+  height: auto !important;
+  min-height: 0;
+}
+
+.liquid-glass-root .glass {
+  display: flex !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0;
+}
+
+/* Translucent containers: blur/displacement across full area, no white matte frame */
+.liquid-glass-root--translucent > div:has(.glass) {
+  background: transparent !important;
+}
+
+.liquid-glass-root--translucent > span {
+  display: none !important;
+}
+
+/* Navbar: use library specular rims for iOS-like edge refraction (no CSS gradient fill) */
+.liquid-glass-root--nav-3d.liquid-glass-root--translucent > span {
+  display: block !important;
+  opacity: 0.65;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.liquid-glass-root--translucent .glass,
+.liquid-glass-root .glass-translucent .glass {
+  background: transparent !important;
+  box-shadow: var(--glass-elevated-shadow) !important;
   border: none !important;
-  outline: none !important;
+}
+
+.liquid-glass-root--translucent:not(.liquid-glass-root--nav-3d) .glass,
+.liquid-glass-root:not(.liquid-glass-root--nav-3d) .glass-translucent .glass {
+  box-shadow: var(--glass-shadow) !important;
+}
+
+.liquid-glass-root--translucent .glass__warp {
+  border-radius: inherit;
+  background: transparent !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+}
+
+/* Chips / pills: readable label text — light frost, no SVG displacement smear */
+.liquid-glass-root--crisp .glass__warp {
+  filter: none !important;
+  background: var(--glass-chip-fill) !important;
+  -webkit-backdrop-filter: blur(var(--glass-chip-blur)) saturate(105%) !important;
+  backdrop-filter: blur(var(--glass-chip-blur)) saturate(105%) !important;
+}
+
+.liquid-glass-root--crisp.liquid-glass-root--translucent .glass {
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06) !important;
+}
+
+[data-theme="dark"] .liquid-glass-root--crisp.liquid-glass-root--translucent .glass {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2) !important;
+}
+
+.liquid-glass-root--crisp .glass > div {
+  z-index: 3;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Active nav pill — tint only (no second blur layer) */
+.nav-pill-glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9999px;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--glass-rim-light) 15%, transparent);
+  background: var(--glass-fill-hover);
+}
+
+.nav-mobile-glass-active {
+  border-radius: 9999px;
+  background: var(--glass-fill-hover) !important;
+  border: 1px solid color-mix(in srgb, var(--glass-rim-light) 15%, transparent) !important;
+}
+
+.liquid-glass-root .glass > div {
+  color: inherit;
+  text-shadow: none;
+  font: inherit;
+  width: 100%;
+  pointer-events: auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* Keep content above glass warp + rim layers */
+.liquid-glass-root--nav-3d .glass > div {
+  z-index: 3;
+}
+
+/* Inner cards inside an elevated glass shell */
+.liquid-glass-root--nested.liquid-glass-root--translucent .glass,
+.liquid-glass-root--nested .glass-translucent .glass {
   box-shadow: none !important;
-  background: transparent !important;
 }
 
-.liquid-glass-root--centered .glass {
-  width: max-content;
-  max-width: 100%;
+.liquid-glass-root--nested .glass__warp {
+  -webkit-backdrop-filter: blur(6px) saturate(110%) !important;
+  backdrop-filter: blur(6px) saturate(110%) !important;
 }
 
-/* Floating navbar — pure CSS glass, no border/outline */
-.nav-glass-bar {
-  border: none;
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  box-shadow:
-    0 16px 48px rgba(0, 0, 0, 0.18),
-    0 0 60px rgba(139, 92, 246, 0.08);
+/* Compact stat / metric tiles */
+.liquid-glass-root--stat.liquid-glass-root--translucent .glass,
+.liquid-glass-root--stat .glass-translucent .glass {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18) !important;
 }
 
-[data-theme="light"] .nav-glass-bar {
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow:
-    0 12px 40px rgba(109, 40, 217, 0.08),
-    0 4px 24px rgba(15, 23, 42, 0.04);
+[data-theme="light"] .liquid-glass-root--stat.liquid-glass-root--translucent .glass,
+[data-theme="light"] .liquid-glass-root--stat .glass-translucent .glass {
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
 }
 
-/* Strip opaque fills from liquid-glass backdrop layer */
-.liquid-glass-root .glass__warp {
-  background: transparent !important;
+.liquid-glass-root--stat .glass > div {
+  text-align: center;
+}
+
+/* Shared depth for non-liquid fallback surfaces */
+.glass-depth {
+  box-shadow: var(--glass-shadow);
+  border: 1px solid color-mix(in srgb, var(--glass-rim-light) 35%, transparent);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .liquid-glass-root--translucent .glass,
+  .liquid-glass-root .glass-translucent .glass {
+    background: var(--glass-fill) !important;
+    box-shadow: var(--glass-shadow) !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -483,5 +601,12 @@ body {
 
   .text-glow {
     filter: none;
+  }
+
+  .liquid-glass-root--translucent .glass__warp,
+  .liquid-glass-root .glass-translucent .glass__warp {
+    filter: none !important;
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
   }
 }

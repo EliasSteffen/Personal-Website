@@ -23,7 +23,7 @@ function formatRange(startDate: string, endDate?: string): string {
 
 function ExperienceCard({ item }: { item: Experience }) {
   return (
-    <GlassSurface variant="soft" hoverable className="rounded-2xl p-5">
+    <GlassSurface variant="soft" nested hoverable className="rounded-2xl p-5">
       <p className="text-xs font-medium uppercase tracking-widest text-violet-500">
         {formatRange(item.startDate, item.endDate)}
       </p>

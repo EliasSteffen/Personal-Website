@@ -1,5 +1,7 @@
 import { ADMIN_ENTITY_LABELS, ADMIN_ENTITY_KEYS } from '@/config/constants'
-import { LiquidSurface } from '@/ui/components/LiquidSurface'
+import { GlassSurface } from '@/ui/components/GlassSurface'
+import { useGlassOverLight } from '@/ui/hooks/useGlassOverLight'
+import { TEXT_HEADING, TEXT_SUBTLE } from '@/ui/theme/tokens'
 
 interface DashboardProps {
   counts: {
@@ -11,6 +13,7 @@ interface DashboardProps {
 }
 
 export function Dashboard({ counts }: DashboardProps) {
+  const overLight = useGlassOverLight()
   const cards = [
     { key: ADMIN_ENTITY_KEYS.PROJECTS, count: counts.projects },
     { key: ADMIN_ENTITY_KEYS.EXPERIENCES, count: counts.experiences },
@@ -21,20 +24,23 @@ export function Dashboard({ counts }: DashboardProps) {
   return (
     <section aria-label="Dashboard summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map((card) => (
-        <LiquidSurface
+        <GlassSurface
           key={card.key}
           variant="default"
-          className="rounded-[1.25rem] p-4"
+          overLight={overLight}
+          stat
+          cornerRadius={20}
+          className="p-4"
         >
           <article>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <p className={`text-xs font-semibold uppercase tracking-wide ${TEXT_SUBTLE}`}>
               {ADMIN_ENTITY_LABELS[card.key]}
             </p>
-            <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
+            <p className={`mt-2 text-3xl font-semibold tracking-tight ${TEXT_HEADING}`}>
               {card.count}
             </p>
           </article>
-        </LiquidSurface>
+        </GlassSurface>
       ))}
     </section>
   )

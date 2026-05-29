@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom'
 import { APP_TITLE, ROUTES } from '@/config/constants'
+import { GlassChip } from '@/ui/components/GlassChip'
 import { GlassSurface } from '@/ui/components/GlassSurface'
 import { ThemeToggle } from '@/ui/components/ThemeToggle'
 import { AmbientBackground } from '@/ui/portfolio/AmbientBackground'
+import { useGlassContainer } from '@/ui/hooks/useGlassContainer'
+import { GlassContainerProvider } from '@/ui/theme/GlassContainerContext'
 import {
-  BUTTON_GHOST,
   FOCUS_RING,
   LABEL_CAPS,
   PAGE_SHELL,
@@ -20,14 +22,16 @@ interface PageStatusCardProps {
   actionTo?: string
 }
 
-export function PageStatusCard({
+function PageStatusCardContent({
   title,
   description,
   actionLabel,
-  actionTo = ROUTES.HOME,
+  actionTo,
 }: PageStatusCardProps) {
+  const glassContainer = useGlassContainer()
+
   return (
-    <main className={`flex flex-col ${PAGE_SHELL}`}>
+    <main ref={glassContainer} className={`flex flex-col ${PAGE_SHELL}`}>
       <AmbientBackground />
       <div className="absolute right-6 top-6 z-20">
         <ThemeToggle />
@@ -44,12 +48,25 @@ export function PageStatusCard({
           </h1>
           <p className={`mt-3 text-base ${TEXT_BODY}`}>{description}</p>
           {actionLabel ? (
-            <Link to={actionTo} className={`${BUTTON_GHOST} mt-6 inline-flex ${FOCUS_RING}`}>
-              {actionLabel}
-            </Link>
+            <GlassChip className="mt-6 inline-block">
+              <Link
+                to={actionTo ?? ROUTES.HOME}
+                className={`inline-flex rounded-full px-6 py-3 text-sm font-semibold text-[var(--fg-body)] transition hover:text-[var(--fg-heading)] ${FOCUS_RING}`}
+              >
+                {actionLabel}
+              </Link>
+            </GlassChip>
           ) : null}
         </GlassSurface>
       </div>
     </main>
+  )
+}
+
+export function PageStatusCard(props: PageStatusCardProps) {
+  return (
+    <GlassContainerProvider>
+      <PageStatusCardContent {...props} />
+    </GlassContainerProvider>
   )
 }

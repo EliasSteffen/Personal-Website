@@ -87,3 +87,19 @@ export const ADMIN_ENTITY_LABELS = {
   [ADMIN_ENTITY_KEYS.CERTIFICATES]: 'Certificates',
   [ADMIN_ENTITY_KEYS.SKILLS]: 'Skills',
 } as const
+
+export const ADMIN_SECTION_IDS = {
+  PROFILE: 'admin-profile',
+  PROJECTS: 'admin-projects',
+  EXPERIENCES: 'admin-experiences',
+  CERTIFICATES: 'admin-certificates',
+  SKILLS: 'admin-skills',
+} as const
+
+export const ADMIN_SECTION_ITEMS = [
+  { id: ADMIN_SECTION_IDS.PROFILE, label: ADMIN_ENTITY_LABELS.profile },
+  { id: ADMIN_SECTION_IDS.PROJECTS, label: ADMIN_ENTITY_LABELS.projects },
+  { id: ADMIN_SECTION_IDS.EXPERIENCES, label: ADMIN_ENTITY_LABELS.experiences },
+  { id: ADMIN_SECTION_IDS.CERTIFICATES, label: ADMIN_ENTITY_LABELS.certificates },
+  { id: ADMIN_SECTION_IDS.SKILLS, label: ADMIN_ENTITY_LABELS.skills },
+] as const
