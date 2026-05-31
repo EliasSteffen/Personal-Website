@@ -62,7 +62,7 @@ export const UI_LIMITS = {
 } as const
 
 export const REQUEST_TIMEOUTS_MS = {
-  PORTFOLIO_LOAD: 8000,
+  PORTFOLIO_LOAD: 20000,
   ADMIN_LOAD: 8000,
 } as const
 

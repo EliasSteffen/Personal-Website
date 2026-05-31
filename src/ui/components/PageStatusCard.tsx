@@ -20,6 +20,7 @@ interface PageStatusCardProps {
   description: string
   actionLabel?: string
   actionTo?: string
+  onActionClick?: () => void
 }
 
 function PageStatusCardContent({
@@ -27,8 +28,10 @@ function PageStatusCardContent({
   description,
   actionLabel,
   actionTo,
+  onActionClick,
 }: PageStatusCardProps) {
   const glassContainer = useGlassContainer()
+  const actionClassName = `inline-flex rounded-full px-6 py-3 text-sm font-semibold text-[var(--fg-body)] transition hover:text-[var(--fg-heading)] ${FOCUS_RING}`
 
   return (
     <main ref={glassContainer} className={`flex flex-col ${PAGE_SHELL}`}>
@@ -49,12 +52,15 @@ function PageStatusCardContent({
           <p className={`mt-3 text-base ${TEXT_BODY}`}>{description}</p>
           {actionLabel ? (
             <GlassChip className="mt-6 inline-block">
-              <Link
-                to={actionTo ?? ROUTES.HOME}
-                className={`inline-flex rounded-full px-6 py-3 text-sm font-semibold text-[var(--fg-body)] transition hover:text-[var(--fg-heading)] ${FOCUS_RING}`}
-              >
-                {actionLabel}
-              </Link>
+              {onActionClick ? (
+                <button type="button" onClick={onActionClick} className={actionClassName}>
+                  {actionLabel}
+                </button>
+              ) : (
+                <Link to={actionTo ?? ROUTES.HOME} className={actionClassName}>
+                  {actionLabel}
+                </Link>
+              )}
             </GlassChip>
           ) : null}
         </GlassSurface>

@@ -8,6 +8,7 @@ interface PublicPortfolioContextValue {
   state: LoadingState
   data: PublicPortfolioData | null
   errorMessage: string | null
+  retry: () => void
 }
 
 const PublicPortfolioContext = createContext<PublicPortfolioContextValue | null>(

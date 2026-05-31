@@ -1,15 +1,20 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { REQUEST_TIMEOUTS_MS } from '@/config/constants'
 import { createLoadPublicPortfolioUseCase, type PublicPortfolioData } from '@/application/use-cases'
 import { useServices } from '@/hooks/useServices'
+import { formatPortfolioLoadError } from '@/ui/portfolio/formatPortfolioLoadError'
+import { withRetry } from '@/ui/hooks/withRetry'
 import { withTimeout } from '@/ui/hooks/withTimeout'
 
 type LoadingState = 'loading' | 'ready' | 'error'
+
+const PORTFOLIO_LOAD_TIMEOUT_MESSAGE = 'Portfolio request timed out.'
 
 interface PublicPortfolioState {
   state: LoadingState
   data: PublicPortfolioData | null
   errorMessage: string | null
+  retry: () => void
 }
 
 export function usePublicPortfolio(): PublicPortfolioState {
@@ -18,19 +23,35 @@ export function usePublicPortfolio(): PublicPortfolioState {
     () => createLoadPublicPortfolioUseCase(portfolioRepository),
     [portfolioRepository],
   )
-  const [portfolioState, setPortfolioState] = useState<PublicPortfolioState>({
+  const [reloadAttempt, setReloadAttempt] = useState(0)
+  const [portfolioState, setPortfolioState] = useState<
+    Pick<PublicPortfolioState, 'state' | 'data' | 'errorMessage'>
+  >({
     state: 'loading',
     data: null,
     errorMessage: null,
   })
 
+  const retry = useCallback(() => {
+    setPortfolioState({
+      state: 'loading',
+      data: null,
+      errorMessage: null,
+    })
+    setReloadAttempt((current) => current + 1)
+  }, [])
+
   useEffect(() => {
     let mounted = true
 
-    withTimeout(
-      loadPublicPortfolio(),
-      REQUEST_TIMEOUTS_MS.PORTFOLIO_LOAD,
-      'Portfolio request timed out. Verify backend setup and try again.',
+    withRetry(
+      () =>
+        withTimeout(
+          loadPublicPortfolio(),
+          REQUEST_TIMEOUTS_MS.PORTFOLIO_LOAD,
+          PORTFOLIO_LOAD_TIMEOUT_MESSAGE,
+        ),
+      { maxAttempts: 3, delayMs: 1000 },
     )
       .then((backendData) => {
         if (!mounted) {
@@ -47,19 +68,24 @@ export function usePublicPortfolio(): PublicPortfolioState {
           return
         }
 
-        const message =
-          error instanceof Error ? error.message : 'Unknown data loading error.'
+        if (import.meta.env.DEV) {
+          console.error('Portfolio load failed:', error)
+        }
+
         setPortfolioState({
           state: 'error',
           data: null,
-          errorMessage: message,
+          errorMessage: formatPortfolioLoadError(error),
         })
       })
 
     return () => {
       mounted = false
     }
-  }, [loadPublicPortfolio])
+  }, [loadPublicPortfolio, reloadAttempt])
 
-  return portfolioState
+  return {
+    ...portfolioState,
+    retry,
+  }
 }

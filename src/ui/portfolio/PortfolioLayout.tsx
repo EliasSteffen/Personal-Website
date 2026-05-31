@@ -1,4 +1,5 @@
 import { PageStatusCard } from '@/ui/components/PageStatusCard'
+import { PortfolioLoadingScreen } from '@/ui/portfolio/PortfolioLoadingScreen'
 import { PortfolioShell } from '@/ui/portfolio/PortfolioShell'
 import {
   PublicPortfolioProvider,
@@ -6,18 +7,22 @@ import {
 } from '@/ui/portfolio/PublicPortfolioProvider'
 
 function PortfolioLayoutContent() {
-  const { state, errorMessage } = usePortfolioContext()
+  const { state, errorMessage, retry } = usePortfolioContext()
+
+  if (state === 'loading') {
+    return <PortfolioLoadingScreen />
+  }
 
   if (state === 'error') {
     return (
       <PageStatusCard
-        title="Something went wrong"
+        title="Couldn't load the site"
         description={
           errorMessage ??
-          'We could not load portfolio data right now. Please try again later.'
+          "We couldn't load the site right now. Please try again in a moment."
         }
         actionLabel="Try again"
-        actionTo="/"
+        onActionClick={retry}
       />
     )
   }
