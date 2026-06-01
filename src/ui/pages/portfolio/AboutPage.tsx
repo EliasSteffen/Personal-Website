@@ -50,8 +50,11 @@ export function AboutPage() {
                 <img
                   src={profile.avatarUrl}
                   alt={`${profile.fullName} portrait`}
+                  width={320}
+                  height={400}
                   className="relative aspect-[4/5] w-full object-cover"
                   loading="lazy"
+                  decoding="async"
                 />
               ) : (
                 <div className="relative flex aspect-[4/5] items-center justify-center bg-[var(--surface-muted)]/40">

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { clsx } from 'clsx'
-import { LiquidSurface } from '@/ui/components/LiquidSurface'
+import { AdaptiveLiquidSurface } from '@/ui/components/AdaptiveLiquidSurface'
+import { CssGlassSurface } from '@/ui/components/CssGlassSurface'
+import { useEnhancedVisuals } from '@/ui/hooks/useEnhancedVisuals'
 import { useGlassContainer } from '@/ui/hooks/useGlassContainer'
 
 interface GlassChipProps {
@@ -16,9 +18,26 @@ export function GlassChip({
   contentClassName,
   cornerRadius = 999,
 }: GlassChipProps) {
+  const enhanced = useEnhancedVisuals()
   const glassContainer = useGlassContainer()
+  const inner = <div className={contentClassName}>{children}</div>
+
+  if (!enhanced) {
+    return (
+      <CssGlassSurface
+        variant="soft"
+        layout="inline"
+        cornerRadius={cornerRadius}
+        wrapperClassName={clsx('max-w-full', className)}
+        padding="0"
+      >
+        {inner}
+      </CssGlassSurface>
+    )
+  }
+
   return (
-    <LiquidSurface
+    <AdaptiveLiquidSurface
       variant="soft"
       layout="inline"
       overLight={false}
@@ -28,7 +47,7 @@ export function GlassChip({
       wrapperClassName={clsx('max-w-full', className)}
       padding="0"
     >
-      <div className={contentClassName}>{children}</div>
-    </LiquidSurface>
+      {inner}
+    </AdaptiveLiquidSurface>
   )
 }

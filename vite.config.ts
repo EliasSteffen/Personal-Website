@@ -31,6 +31,23 @@ function githubPagesSpaFallback(): import('vite').Plugin {
 export default defineConfig({
   base: normalizeBasePath(process.env.VITE_APP_BASE_PATH),
   plugins: [react(), githubPagesSpaFallback()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/firebase')) {
+            return 'firebase'
+          }
+          if (id.includes('node_modules/framer-motion')) {
+            return 'framer-motion'
+          }
+          if (id.includes('node_modules/liquid-glass-react')) {
+            return 'liquid-glass'
+          }
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

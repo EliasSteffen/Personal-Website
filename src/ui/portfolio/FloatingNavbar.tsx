@@ -5,7 +5,7 @@ import { NavLink } from 'react-router-dom'
 import { clsx } from 'clsx'
 import { APP_TITLE, PORTFOLIO_NAV_ITEMS, ROUTES } from '@/config/constants'
 import { useServices } from '@/hooks/useServices'
-import { LiquidSurface } from '@/ui/components/LiquidSurface'
+import { AdaptiveLiquidSurface } from '@/ui/components/AdaptiveLiquidSurface'
 import { ThemeToggle } from '@/ui/components/ThemeToggle'
 import { useAuthSession } from '@/ui/hooks/useAuthSession'
 import { useGlassContainer } from '@/ui/hooks/useGlassContainer'
@@ -52,7 +52,7 @@ export function FloatingNavbar() {
     >
       <div className={clsx(SECTION_CONTAINER, 'pointer-events-auto flex flex-col')}>
         {mobileOpen ? (
-          <LiquidSurface
+          <AdaptiveLiquidSurface
             key="nav-mobile-menu"
             variant="elevated"
             overLight={false}
@@ -110,10 +110,10 @@ export function FloatingNavbar() {
                 ) : null}
               </ul>
             </nav>
-          </LiquidSurface>
+          </AdaptiveLiquidSurface>
         ) : null}
 
-        <LiquidSurface
+        <AdaptiveLiquidSurface
           key="nav-toolbar"
           variant="elevated"
           overLight={false}
@@ -189,7 +189,7 @@ export function FloatingNavbar() {
               </button>
             </div>
           </div>
-        </LiquidSurface>
+        </AdaptiveLiquidSurface>
       </div>
     </header>
   )

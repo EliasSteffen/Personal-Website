@@ -572,6 +572,35 @@ body {
   border: 1px solid color-mix(in srgb, var(--glass-rim-light) 35%, transparent);
 }
 
+.css-glass-root {
+  width: 100%;
+  max-width: 100%;
+}
+
+.css-glass-root--inline {
+  display: inline-block;
+  width: auto;
+  max-width: 100%;
+}
+
+.css-glass-panel {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+
+.css-glass-root--nested .css-glass-panel {
+  box-shadow: none;
+}
+
+.css-glass-root--stat .css-glass-panel {
+  text-align: center;
+}
+
+.ambient-background--lite .hero-burst {
+  opacity: 0.85;
+}
+
 @supports not (backdrop-filter: blur(1px)) {
   .liquid-glass-root--translucent .glass,
   .liquid-glass-root .glass-translucent .glass {

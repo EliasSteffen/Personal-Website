@@ -1,9 +1,11 @@
 import type { ComponentProps, ReactNode, RefObject } from 'react'
 import { clsx } from 'clsx'
-import { LiquidSurface } from '@/ui/components/LiquidSurface'
+import { AdaptiveLiquidSurface } from '@/ui/components/AdaptiveLiquidSurface'
+import { CssGlassSurface } from '@/ui/components/CssGlassSurface'
+import { useEnhancedVisuals } from '@/ui/hooks/useEnhancedVisuals'
 import { useGlassContainer } from '@/ui/hooks/useGlassContainer'
 
-type LiquidSurfaceVariant = ComponentProps<typeof LiquidSurface>['variant']
+type LiquidSurfaceVariant = ComponentProps<typeof AdaptiveLiquidSurface>['variant']
 
 interface GlassSurfaceProps {
   children?: ReactNode
@@ -14,14 +16,10 @@ interface GlassSurfaceProps {
   padding?: string
   cornerRadius?: number
   hoverable?: boolean
-  /** Override shell mouse container; omit to use GlassContainerProvider. */
   mouseContainer?: RefObject<HTMLElement | null> | null
   overLight?: boolean
-  /** When true, keeps the liquid effect but forces a transparent fill (no gray/white panels). */
   translucent?: boolean
-  /** Inner card inside another glass panel — lighter shadow. */
   nested?: boolean
-  /** Compact stat / metric tile. */
   stat?: boolean
 }
 
@@ -40,6 +38,7 @@ export function GlassSurface({
   nested = false,
   stat = false,
 }: GlassSurfaceProps) {
+  const enhanced = useEnhancedVisuals()
   const contextContainer = useGlassContainer()
   const resolvedMouseContainer = mouseContainer ?? contextContainer
 
@@ -49,8 +48,30 @@ export function GlassSurface({
     stat && 'liquid-glass-root--stat',
   )
 
+  const inner = (
+    <div className={clsx('w-full min-w-0', className, hoverable && 'glass-surface-hover')}>
+      {children}
+    </div>
+  )
+
+  if (!enhanced) {
+    return (
+      <CssGlassSurface
+        variant={variant}
+        wrapperClassName={rootClass}
+        {...(padding ? { padding } : {})}
+        {...(cornerRadius !== undefined ? { cornerRadius } : {})}
+        hoverable={hoverable}
+        nested={nested}
+        stat={stat}
+      >
+        {inner}
+      </CssGlassSurface>
+    )
+  }
+
   return (
-    <LiquidSurface
+    <AdaptiveLiquidSurface
       variant={variant}
       overLight={overLight}
       centered={centered}
@@ -60,9 +81,7 @@ export function GlassSurface({
       {...(cornerRadius !== undefined ? { cornerRadius } : {})}
       {...(rootClass ? { wrapperClassName: rootClass } : {})}
     >
-      <div className={clsx('w-full min-w-0', className, hoverable && 'glass-surface-hover')}>
-        {children}
-      </div>
-    </LiquidSurface>
+      {inner}
+    </AdaptiveLiquidSurface>
   )
 }

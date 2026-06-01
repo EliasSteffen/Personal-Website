@@ -69,15 +69,15 @@ async function flushRetryTimers() {
 }
 
 describe('PortfolioLayout', () => {
-  it('shows the branded loading screen while portfolio data is loading', () => {
+  it('shows the portfolio shell while portfolio data is loading', () => {
     renderPortfolioLayout(
       createMockServices({
         portfolioRepository: createPendingPortfolioRepository(),
       }),
     )
 
-    expect(screen.getByRole('status')).toHaveTextContent(/loading portfolio/i)
-    expect(screen.queryByText('Portfolio home content')).not.toBeInTheDocument()
+    expect(screen.getByText('Portfolio home content')).toBeInTheDocument()
+    expect(screen.queryByText(/loading portfolio/i)).not.toBeInTheDocument()
   })
 
   it('shows a friendly error message after load failures', async () => {
@@ -108,7 +108,6 @@ describe('PortfolioLayout', () => {
   it('retries loading when Try again is clicked', async () => {
     const getProfile = vi
       .fn()
-      .mockRejectedValueOnce(new Error('Portfolio request timed out.'))
       .mockRejectedValueOnce(new Error('Portfolio request timed out.'))
       .mockRejectedValueOnce(new Error('Portfolio request timed out.'))
       .mockResolvedValue({

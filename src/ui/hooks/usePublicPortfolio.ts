@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { REQUEST_TIMEOUTS_MS } from '@/config/constants'
-import { createLoadPublicPortfolioUseCase, type PublicPortfolioData } from '@/application/use-cases'
+import {
+  createLoadPublicPortfolioCollectionsUseCase,
+  createLoadPublicPortfolioProfileUseCase,
+  EMPTY_PORTFOLIO_COLLECTIONS,
+  type PublicPortfolioData,
+} from '@/application/use-cases'
 import { useServices } from '@/hooks/useServices'
 import { formatPortfolioLoadError } from '@/ui/portfolio/formatPortfolioLoadError'
 import { withRetry } from '@/ui/hooks/withRetry'
@@ -9,6 +14,8 @@ import { withTimeout } from '@/ui/hooks/withTimeout'
 type LoadingState = 'loading' | 'ready' | 'error'
 
 const PORTFOLIO_LOAD_TIMEOUT_MESSAGE = 'Portfolio request timed out.'
+
+const PORTFOLIO_RETRY = { maxAttempts: 2, delayMs: 400 } as const
 
 interface PublicPortfolioState {
   state: LoadingState
@@ -19,8 +26,12 @@ interface PublicPortfolioState {
 
 export function usePublicPortfolio(): PublicPortfolioState {
   const { portfolioRepository } = useServices()
-  const loadPublicPortfolio = useMemo(
-    () => createLoadPublicPortfolioUseCase(portfolioRepository),
+  const loadProfile = useMemo(
+    () => createLoadPublicPortfolioProfileUseCase(portfolioRepository),
+    [portfolioRepository],
+  )
+  const loadCollections = useMemo(
+    () => createLoadPublicPortfolioCollectionsUseCase(portfolioRepository),
     [portfolioRepository],
   )
   const [reloadAttempt, setReloadAttempt] = useState(0)
@@ -44,26 +55,60 @@ export function usePublicPortfolio(): PublicPortfolioState {
   useEffect(() => {
     let mounted = true
 
-    withRetry(
-      () =>
-        withTimeout(
-          loadPublicPortfolio(),
-          REQUEST_TIMEOUTS_MS.PORTFOLIO_LOAD,
-          PORTFOLIO_LOAD_TIMEOUT_MESSAGE,
-        ),
-      { maxAttempts: 3, delayMs: 1000 },
-    )
-      .then((backendData) => {
+    async function loadPortfolio() {
+      try {
+        const profile = await withRetry(
+          () =>
+            withTimeout(
+              loadProfile(),
+              REQUEST_TIMEOUTS_MS.PORTFOLIO_LOAD,
+              PORTFOLIO_LOAD_TIMEOUT_MESSAGE,
+            ),
+          PORTFOLIO_RETRY,
+        )
+
         if (!mounted) {
           return
         }
+
         setPortfolioState({
           state: 'ready',
-          data: backendData,
+          data: {
+            profile,
+            ...EMPTY_PORTFOLIO_COLLECTIONS,
+          },
           errorMessage: null,
         })
-      })
-      .catch((error: unknown) => {
+
+        try {
+          const collections = await withRetry(
+            () =>
+              withTimeout(
+                loadCollections(),
+                REQUEST_TIMEOUTS_MS.PORTFOLIO_LOAD,
+                PORTFOLIO_LOAD_TIMEOUT_MESSAGE,
+              ),
+            PORTFOLIO_RETRY,
+          )
+
+          if (!mounted) {
+            return
+          }
+
+          setPortfolioState({
+            state: 'ready',
+            data: {
+              profile,
+              ...collections,
+            },
+            errorMessage: null,
+          })
+        } catch (collectionsError: unknown) {
+          if (import.meta.env.DEV) {
+            console.error('Portfolio collections load failed:', collectionsError)
+          }
+        }
+      } catch (error: unknown) {
         if (!mounted) {
           return
         }
@@ -77,12 +122,15 @@ export function usePublicPortfolio(): PublicPortfolioState {
           data: null,
           errorMessage: formatPortfolioLoadError(error),
         })
-      })
+      }
+    }
+
+    void loadPortfolio()
 
     return () => {
       mounted = false
     }
-  }, [loadPublicPortfolio, reloadAttempt])
+  }, [loadProfile, loadCollections, reloadAttempt])
 
   return {
     ...portfolioState,

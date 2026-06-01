@@ -4,6 +4,7 @@ import { APP_TITLE } from '@/config/constants'
 import { GlassSurface } from '@/ui/components/GlassSurface'
 import { CursorSpotlight } from '@/ui/effects/CursorSpotlight'
 import { ParticleField } from '@/ui/effects/ParticleField'
+import { useEnhancedVisuals } from '@/ui/hooks/useEnhancedVisuals'
 import { AmbientBackground } from '@/ui/portfolio/AmbientBackground'
 import { FloatingNavbar } from '@/ui/portfolio/FloatingNavbar'
 import { useGlassContainer } from '@/ui/hooks/useGlassContainer'
@@ -27,11 +28,13 @@ function SiteChromeContent({
   showPortfolioEffects = false,
 }: SiteChromeProps) {
   const glassContainer = useGlassContainer()
+  const enhanced = useEnhancedVisuals()
+  const showEffects = showPortfolioEffects && enhanced
 
   return (
     <div ref={glassContainer} className={`flex flex-col ${PAGE_SHELL}`}>
       <AmbientBackground />
-      {showPortfolioEffects ? (
+      {showEffects ? (
         <>
           <ParticleField />
           <CursorSpotlight />

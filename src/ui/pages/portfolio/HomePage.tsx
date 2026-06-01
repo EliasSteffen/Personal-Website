@@ -179,8 +179,12 @@ export function HomePage() {
                   <img
                     src={featuredProject.coverImageUrl}
                     alt=""
+                    width={840}
+                    height={360}
                     className="absolute inset-0 h-full w-full object-cover"
                     loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent to-[var(--page-bg)]/90 md:bg-gradient-to-r" />
                 </div>

@@ -1,8 +1,10 @@
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
 import { useRef, type ReactNode } from 'react'
 import heroArt from '@/assets/hero.png'
+import { AdaptiveLiquidSurface } from '@/ui/components/AdaptiveLiquidSurface'
+import { CssGlassSurface } from '@/ui/components/CssGlassSurface'
 import { GlassChip } from '@/ui/components/GlassChip'
-import { LiquidSurface } from '@/ui/components/LiquidSurface'
+import { useEnhancedVisuals } from '@/ui/hooks/useEnhancedVisuals'
 import { useGlassContainer } from '@/ui/hooks/useGlassContainer'
 
 interface HeroVisualProps {
@@ -10,15 +12,21 @@ interface HeroVisualProps {
   alt: string
 }
 
+const HERO_WIDTH = 400
+const HERO_HEIGHT = 500
+
 function HeroImage({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem]">
       <img
         src={src}
         alt={alt}
+        width={HERO_WIDTH}
+        height={HERO_HEIGHT}
         className="h-full w-full object-cover"
         loading="eager"
         fetchPriority="high"
+        decoding="async"
       />
       <div className="hero-image-shine" aria-hidden />
       <div className="absolute inset-0 bg-gradient-to-t from-[var(--page-bg)] via-transparent to-transparent opacity-70" />
@@ -28,6 +36,7 @@ function HeroImage({ src, alt }: { src: string; alt: string }) {
 
 export function HeroVisual({ avatarUrl, alt }: HeroVisualProps) {
   const prefersReducedMotion = useReducedMotion()
+  const enhanced = useEnhancedVisuals()
   const glassContainer = useGlassContainer()
   const ref = useRef<HTMLDivElement>(null)
   const pointerX = useMotionValue(0)
@@ -37,9 +46,10 @@ export function HeroVisual({ avatarUrl, alt }: HeroVisualProps) {
   const rotateX = useTransform(springY, [-0.5, 0.5], [8, -8])
   const rotateY = useTransform(springX, [-0.5, 0.5], [-10, 10])
   const imageSrc = avatarUrl ?? heroArt
+  const useTilt = enhanced && !prefersReducedMotion
 
   function onMove(event: React.PointerEvent<HTMLDivElement>) {
-    if (prefersReducedMotion || !ref.current) {
+    if (!useTilt || !ref.current) {
       return
     }
     const rect = ref.current.getBoundingClientRect()
@@ -53,38 +63,56 @@ export function HeroVisual({ avatarUrl, alt }: HeroVisualProps) {
   }
 
   let card: ReactNode
-  if (prefersReducedMotion) {
-    card = <HeroImage src={imageSrc} alt={alt} />
-  } else {
+  if (useTilt) {
     card = (
       <motion.div style={{ rotateX, rotateY }}>
         <HeroImage src={imageSrc} alt={alt} />
       </motion.div>
     )
+  } else {
+    card = <HeroImage src={imageSrc} alt={alt} />
   }
+
+  const frameClassName = 'w-full overflow-hidden rounded-[1.75rem]'
+  const frame = enhanced ? (
+    <AdaptiveLiquidSurface
+      variant="elevated"
+      translucent
+      cornerRadius={28}
+      mouseContainer={glassContainer}
+      wrapperClassName="w-full"
+      className={frameClassName}
+      padding="0"
+    >
+      {card}
+    </AdaptiveLiquidSurface>
+  ) : (
+    <CssGlassSurface
+      variant="elevated"
+      cornerRadius={28}
+      wrapperClassName="w-full"
+      className={frameClassName}
+      padding="0"
+    >
+      {card}
+    </CssGlassSurface>
+  )
 
   return (
     <div
       ref={ref}
       className="relative mx-auto w-full max-w-md lg:max-w-none"
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
-      style={{ perspective: 1200 }}
+      {...(useTilt ? { onPointerMove: onMove, onPointerLeave: onLeave } : {})}
+      style={useTilt ? { perspective: 1200 } : undefined}
     >
-      <div className="hero-orbit-ring" aria-hidden />
-      <div className="hero-orbit-ring hero-orbit-ring--delayed" aria-hidden />
-      <LiquidSurface
-        variant="elevated"
-        translucent
-        cornerRadius={28}
-        mouseContainer={glassContainer}
-        wrapperClassName="w-full"
-        className="w-full overflow-hidden rounded-[1.75rem]"
-        padding="0"
-      >
-        {card}
-      </LiquidSurface>
-      {prefersReducedMotion ? (
+      {enhanced ? (
+        <>
+          <div className="hero-orbit-ring" aria-hidden />
+          <div className="hero-orbit-ring hero-orbit-ring--delayed" aria-hidden />
+        </>
+      ) : null}
+      {frame}
+      {prefersReducedMotion || !enhanced ? (
         <div className="absolute -right-4 top-8 hidden lg:block">
           <GlassChip contentClassName="px-4 py-2 text-xs font-semibold uppercase tracking-widest text-violet-600 dark:text-violet-300">
             Available

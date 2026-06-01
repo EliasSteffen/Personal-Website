@@ -1,6 +1,12 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app'
 import { getAuth, type Auth } from 'firebase/auth'
-import { getFirestore, type Firestore } from 'firebase/firestore'
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  type Firestore,
+} from 'firebase/firestore'
 import { getStorage, type FirebaseStorage } from 'firebase/storage'
 import { getEnv } from '@/config/env'
 
@@ -12,6 +18,22 @@ interface FirebaseClients {
 }
 
 let cachedClients: FirebaseClients | null = null
+
+function createFirestore(app: FirebaseApp): Firestore {
+  if (typeof window === 'undefined') {
+    return getFirestore(app)
+  }
+
+  try {
+    return initializeFirestore(app, {
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager(),
+      }),
+    })
+  } catch {
+    return getFirestore(app)
+  }
+}
 
 export function getFirebaseClients(): FirebaseClients {
   if (cachedClients) {
@@ -31,7 +53,7 @@ export function getFirebaseClients(): FirebaseClients {
   cachedClients = {
     app,
     auth: getAuth(app),
-    firestore: getFirestore(app),
+    firestore: createFirestore(app),
     storage: getStorage(app),
   }
 

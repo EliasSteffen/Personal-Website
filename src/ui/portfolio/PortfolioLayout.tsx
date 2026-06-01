@@ -1,5 +1,4 @@
 import { PageStatusCard } from '@/ui/components/PageStatusCard'
-import { PortfolioLoadingScreen } from '@/ui/portfolio/PortfolioLoadingScreen'
 import { PortfolioShell } from '@/ui/portfolio/PortfolioShell'
 import {
   PublicPortfolioProvider,
@@ -8,10 +7,6 @@ import {
 
 function PortfolioLayoutContent() {
   const { state, errorMessage, retry } = usePortfolioContext()
-
-  if (state === 'loading') {
-    return <PortfolioLoadingScreen />
-  }
 
   if (state === 'error') {
     return (

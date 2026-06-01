@@ -63,8 +63,12 @@ export function ProjectsPage() {
                       <img
                         src={project.coverImageUrl}
                         alt=""
+                        width={840}
+                        height={360}
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                         loading="lazy"
+                        decoding="async"
+                        fetchPriority="low"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[var(--page-bg)] via-[var(--page-bg)]/40 to-transparent" />
                     </div>
