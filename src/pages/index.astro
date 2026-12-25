@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets'
+import type { ImageMetadata } from 'astro'
+import Layout from '../components/Layout.astro'
+import portrait from '../assets/elias.jpg'
+import lineupTall from '../assets/lineup-tall.webp'
+import lineupWide from '../assets/lineup-wide.webp'
+import { career, contact, intro, layers } from '../content'
+import { url } from '../url'
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/phone/*.webp', { eager: true })
+const frames = Object.keys(files).sort().map((k) => files[k].default.src)
+const [first, last] = [frames[0], frames[frames.length - 1]]
+---
+
+<Layout title="Elias Steffen, computer scientist">
+  <Fragment slot="head">
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) document.documentElement.classList.add('moves')
+    </script>
+    <link rel="preload" as="image" href={first} media="(prefers-reduced-motion: no-preference)" fetchpriority="high" />
+  </Fragment>
+
+  <section class="story" data-frames={JSON.stringify(frames)}>
+    <div class="stage" data-step="0">
+      <div class="say one">
+        <h1>Elias Steffen</h1>
+        <p>{intro}</p>
+        <p class="act">
+          <a class="btn" href={`mailto:${contact.email}`}>Email me</a>
+          <a href={contact.linkedin} rel="me noopener">LinkedIn</a>
+          <a href={contact.github} rel="me noopener">GitHub</a>
+        </p>
+      </div>
+      <div class="say two">
+        <h2>The app is only the top layer.</h2>
+        <p>Below it sits the work that makes it hold up.</p>
+      </div>
+      <div class="phone">
+        <img class="still" src={last} width="800" height="978" loading="lazy" alt="A phone opened into four layers: the screen, a plate with blue pins, a metal plate with a lock and a circuit board" />
+        <img class="start" src={first} width="800" height="978" alt="A phone running the maths app Calchead" />
+        <canvas width="800" height="978" aria-hidden="true"></canvas>
+        <ul>
+          {layers.map((l) => <li style={`left:${l.at[0]}%;top:${l.at[1]}%`}><a href={url(l.path)}>{l.name}</a></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="index wrap">
+    <h2>What is in each layer</h2>
+    <ul>
+      {
+        layers.map((l) => (
+          <li>
+            <a href={url(l.path)}>
+              <b>{l.name}</b>
+              <span>{l.line}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="shop">
+    <div class="wrap">
+      <h2>Three of my apps are in the App Store.</h2>
+      <p><a class="more" href={url('apps/')}>See all projects</a></p>
+    </div>
+    <a href={url('apps/')} tabindex="-1" aria-hidden="true">
+      <Image class="tall" src={lineupTall} alt="" widths={[400, 780]} sizes="100vw" />
+      <Image class="wide" src={lineupWide} alt="" widths={[1000, 1600]} sizes="min(100vw, 1200px)" />
+    </a>
+  </section>
+
+  <section class="short wrap">
+    <h2>Career</h2>
+    <ol>
+      {
+        career.filter((j) => j.layer !== 'other').map((j) => (
+          <li>
+            <h3>{j.place}</h3>
+            <p>{j.role}</p>
+            <p class="when">{j.years}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <p><a class="more" href={url('career/')}>Read more about each job</a></p>
+  </section>
+
+  <Image slot="portrait" src={portrait} alt="Elias Steffen" widths={[300, 600]} sizes="(min-width: 800px) 300px, 60vw" />
+
+  <script>
+    import '../story'
+  </script>
+</Layout>

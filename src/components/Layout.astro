@@ -1,0 +1,77 @@
+---
+import '../styles/site.css'
+import font from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url'
+import { contact, intro } from '../content'
+import { url } from '../url'
+interface Props {
+  title: string
+  description?: string
+  /** Path of the page, for the canonical address. */
+  path?: string
+  noindex?: boolean
+}
+const { title, description = intro, path = '', noindex = false } = Astro.props
+const home = 'https://info.elias-steffen.de/'
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Elias Steffen',
+  url: home,
+  email: `mailto:${contact.email}`,
+  jobTitle: 'Computer Scientist',
+  alumniOf: 'FH Münster',
+  sameAs: [contact.linkedin, contact.github],
+}
+const here = (p: string) => (path === p ? 'page' : undefined)
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <link rel="preload" as="font" type="font/woff2" href={font} crossorigin />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={home + path} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={home + path} />
+    <meta property="og:image" content={`${home}og.jpg`} />
+    <meta property="og:image:alt" content="A phone opened into four layers" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style is:inline set:html={`@font-face{font-family:Schibsted;src:url(${font}) format("woff2");font-weight:400 900;font-display:swap}`}></style>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar">
+      <a class="me" href={url()}>Elias Steffen</a>
+      <nav aria-label="Main">
+        <a href={url('apps/')} aria-current={here('apps/')}>Apps</a>
+        <a href={url('career/')} aria-current={here('career/')}>Career</a>
+        <a href={url(contact.cv)} download>CV</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer id="contact">
+      <div class="wrap">
+        <slot name="portrait" />
+        <div>
+          <h2>Write to me</h2>
+          <p class="mail"><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
+          <ul class="out">
+            <li><a href={contact.linkedin} rel="me noopener">LinkedIn</a></li>
+            <li><a href={contact.github} rel="me noopener">GitHub</a></li>
+            <li><a href={url(contact.cv)} download>Download CV</a></li>
+            <li><a href={url('impressum/')} aria-current={here('impressum/')}>Impressum</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

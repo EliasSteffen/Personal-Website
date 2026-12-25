@@ -1,0 +1,68 @@
+---
+import { Image } from 'astro:assets'
+import Layout from '../components/Layout.astro'
+import plate1 from '../assets/layer-ai-testing.webp'
+import plate2 from '../assets/layer-security.webp'
+import plate3 from '../assets/layer-systems.webp'
+import { career, facts, layers } from '../content'
+
+const parts = [
+  { id: 'ai-testing', layer: layers[1], image: plate1 },
+  { id: 'security', layer: layers[2], image: plate2 },
+  { id: 'systems', layer: layers[3], image: plate3 },
+] as const
+const other = career.filter((j) => j.layer === 'other')
+---
+
+<Layout title="Career, Elias Steffen" description="AI testing, security and systems: the career of Elias Steffen, computer scientist from Münster." path="career/">
+  <div class="top wrap">
+    <h1>Career</h1>
+    <p>The layers under the apps, one by one.</p>
+  </div>
+  {
+    parts.map((p, i) => (
+      <section class="part wrap" id={p.id}>
+        <Image src={p.image} alt="" widths={[400, 800]} sizes="(min-width: 800px) 40vw, 80vw" loading={i ? 'lazy' : 'eager'} />
+        <div>
+          <h2>{p.layer.name}</h2>
+          <p class="lead">{p.layer.line}</p>
+          {career.filter((j) => j.layer === p.id).map((j) => (
+            <div class="job">
+              <h3>{j.place}</h3>
+              <p class="kind">
+                {j.role}
+                <br />
+                {j.years}
+              </p>
+              <p>{j.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+  <section class="more-about wrap">
+    <h2>Outside the office</h2>
+    <div class="pair">
+      {
+        other.map((j) => (
+          <div class="job">
+            <h3>{j.place}</h3>
+            <p class="kind">{j.role}<br />{j.years}</p>
+            <p>{j.text}</p>
+          </div>
+        ))
+      }
+    </div>
+    <dl>
+      {
+        facts.map((f) => (
+          <div>
+            <dt>{f.term}</dt>
+            {f.items.map((i) => <dd>{i}</dd>)}
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+</Layout>

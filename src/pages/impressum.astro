@@ -1,0 +1,12 @@
+---
+import Layout from '../components/Layout.astro'
+import { contact } from '../content'
+---
+
+<Layout title="Impressum, Elias Steffen" description="Impressum of info.elias-steffen.de" path="impressum/">
+  <div class="top wrap lost" lang="de">
+    <h1>Impressum</h1>
+    <p>Elias Steffen</p>
+    <p>E-Mail: <a href={`mailto:${contact.email}`}>{contact.email}</a></p>
+  </div>
+</Layout>

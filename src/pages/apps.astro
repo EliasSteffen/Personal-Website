@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets'
+import Layout from '../components/Layout.astro'
+import { projects } from '../content'
+---
+
+<Layout title="Apps and projects, Elias Steffen" description="Calchead, WizardBlock, Wool and Wendy Water Wonders: apps and projects by Elias Steffen." path="apps/">
+  <div class="top wrap">
+    <h1>Apps and projects</h1>
+    <p>Three apps in the App Store, and a prototype that watches over wells.</p>
+  </div>
+  <div class="projects wrap">
+    {
+      projects.map((p, i) => (
+        <article>
+          <Image src={p.image} alt={p.alt} widths={[400, 700, 1200]} sizes="(min-width: 800px) 50vw, 100vw" loading={i ? 'lazy' : 'eager'} />
+          <div>
+            <p class="kind">{p.kind}</p>
+            <h2>{p.name}</h2>
+            <p class="lead">{p.what}</p>
+            <p>{p.how}</p>
+            <p class="kind">{p.tech}</p>
+            <ul class="out">
+              {p.links.map((l) => (
+                <li>
+                  <a href={l.href} rel="noopener" aria-label={`${p.name}: ${l.label}`}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</Layout>
