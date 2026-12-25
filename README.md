@@ -1,4 +1,4 @@
-# info.elias-steffen.de
+# elias-steffen.de
 
 Personal website: a static site built with [Astro](https://astro.build), hosted on GitHub Pages. No database, no tracking, no external requests.
 
@@ -29,4 +29,10 @@ npm run dev
 
 A push to `main` deploys through `.github/workflows/deploy.yml`.
 
-The domain is set once: a CNAME record `info` pointing to `eliassteffen.github.io` at the DNS provider, and `info.elias-steffen.de` as custom domain in the repository settings under Pages. Run the workflow again after setting it, because the paths change.
+The domain is set once. In the repository settings under Pages, `elias-steffen.de` is the custom domain. At the DNS provider:
+
+- `elias-steffen.de`: A record `185.199.108.153` (GitHub also offers `.109.153`, `.110.153` and `.111.153`)
+- `www`: CNAME record `eliassteffen.github.io`
+- Leave the MX records alone, they carry the mail.
+
+Run the workflow again after changing the domain, because the paths change.
