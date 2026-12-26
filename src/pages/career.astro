@@ -35,6 +35,7 @@ const other = career.filter((j) => j.layer === 'other')
                 {j.years}
               </p>
               <p>{j.text}</p>
+              {j.tools && <p class="kind tools">{j.tools}</p>}
             </div>
           ))}
         </div>

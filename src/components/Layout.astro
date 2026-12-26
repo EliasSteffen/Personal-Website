@@ -60,7 +60,6 @@ const here = (p: string) => (path === p ? 'page' : undefined)
     <main id="main"><slot /></main>
     <footer id="contact">
       <div class="wrap">
-        <slot name="portrait" />
         <div>
           <h2>Write to me</h2>
           <p class="mail"><a href={`mailto:${contact.email}`}>{contact.email}</a></p>

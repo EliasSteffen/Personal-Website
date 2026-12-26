@@ -12,14 +12,17 @@ export const contact = {
   cv: 'CV_Elias-Steffen.pdf',
 }
 
-export const intro = 'I build apps, test whether AI can be trusted, and make IT systems safer.'
+export const intro = 'Computer scientist (M.Sc.) in Münster. I test whether AI and software can be trusted.'
 
-/** The four layers of the phone, top to bottom. `at` is where the label sits on the last frame, in percent. */
+/** The short list on the first screen. Change the last line once a job is found. */
+export const highlights = ['Security testing at Volkswagen Infotainment', 'Three apps in the App Store', 'Available now']
+
+/** The four layers of the phone, top to bottom. `did` is the result on the start page, `line` the subtitle on the career page. `at` is where the label sits on the last frame, in percent. */
 export const layers = [
-  { name: 'Apps', path: 'apps/', line: 'What people see and touch.', at: [77.3, 36.9] },
-  { name: 'AI testing', path: 'career/#ai-testing', line: 'Whether the answers can be trusted.', at: [75.7, 52.8] },
-  { name: 'Security', path: 'career/#security', line: 'Weak spots, found before someone else finds them.', at: [74.3, 67.4] },
-  { name: 'Systems', path: 'career/#systems', line: 'Machines that run without anyone having to think about them.', at: [72.9, 80.9] },
+  { name: 'Apps', path: 'apps/', line: 'What people see and touch.', did: 'Wrote all the code for three apps that are in the App Store.', at: [77.3, 36.9] },
+  { name: 'AI testing', path: 'career/#ai-testing', line: 'Whether the answers can be trusted.', did: 'Replaced manual spot checks of an LLM product with automated scoring at Web Computing.', at: [75.7, 52.8] },
+  { name: 'Security', path: 'career/#security', line: 'Weak spots, found before someone else finds them.', did: 'Built a tool that finds weak encryption in vehicle traffic at Volkswagen Infotainment.', at: [74.3, 67.4] },
+  { name: 'Systems', path: 'career/#systems', line: 'Machines that run without anyone having to think about them.', did: 'Moved a firm’s laptops to one managed standard and automated a university Linux lab.', at: [72.9, 80.9] },
 ]
 
 export interface Project {
@@ -92,22 +95,25 @@ export interface Job {
   place: string
   years: string
   text: string
+  tools?: string
 }
 
 export const career: Job[] = [
   {
     layer: 'ai-testing',
-    role: 'AI engineer and master’s thesis',
+    role: 'Working student AI engineer and master’s thesis',
     place: 'Web Computing',
     years: '2025 to 2026',
     text: 'The quality of an LLM product was checked by hand, one sample at a time. I built automated scoring that can be repeated, with a second model as the judge. That became my master’s thesis.',
+    tools: 'Python, Ragas, DeepEval, Hugging Face Transformers',
   },
   {
     layer: 'security',
-    role: 'Security testing and bachelor’s thesis',
+    role: 'Security testing internship and bachelor’s thesis',
     place: 'Volkswagen Infotainment',
     years: '2024',
     text: 'I built a tool that finds weak encryption in the network traffic of vehicles, a check the security team used to do by hand. The thesis was graded 1.0, the best mark.',
+    tools: 'Python, TLS, CAN, Automotive Ethernet, TCP/IP',
   },
   {
     layer: 'systems',
@@ -115,6 +121,7 @@ export const career: Job[] = [
     place: 'Dr. Steffen & Partner',
     years: 'Since 2025',
     text: 'I worked out the requirements with the partners, then moved the firm’s laptops from individual setups to one centrally managed standard.',
+    tools: 'Microsoft Intune, Windows 11 Business',
   },
   {
     layer: 'systems',
@@ -122,6 +129,7 @@ export const career: Job[] = [
     place: 'FH Münster',
     years: '2023 to 2025',
     text: 'I ran the lab’s Linux machines, automated their setup with Ansible and Docker, and helped students when something broke.',
+    tools: 'Linux, Ansible, Docker, PAM, shell scripting, C',
   },
   {
     layer: 'other',

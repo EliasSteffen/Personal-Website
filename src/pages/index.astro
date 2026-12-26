@@ -5,7 +5,7 @@ import Layout from '../components/Layout.astro'
 import portrait from '../assets/elias.jpg'
 import lineupTall from '../assets/lineup-tall.webp'
 import lineupWide from '../assets/lineup-wide.webp'
-import { career, contact, intro, layers } from '../content'
+import { career, contact, highlights, intro, layers } from '../content'
 import { url } from '../url'
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/phone/*.webp', { eager: true })
@@ -13,7 +13,7 @@ const frames = Object.keys(files).sort().map((k) => files[k].default.src)
 const [first, last] = [frames[0], frames[frames.length - 1]]
 ---
 
-<Layout title="Elias Steffen, computer scientist">
+<Layout title="Elias Steffen, AI testing and security">
   <Fragment slot="head">
     <script is:inline>
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) document.documentElement.classList.add('moves')
@@ -24,8 +24,14 @@ const [first, last] = [frames[0], frames[frames.length - 1]]
   <section class="story" data-frames={JSON.stringify(frames)}>
     <div class="stage" data-step="0">
       <div class="say one">
-        <h1>Elias Steffen</h1>
+        <div class="who">
+          <Image src={portrait} alt="Portrait of Elias Steffen" width={240} height={240} fit="cover" position="top" loading="eager" />
+          <h1>Elias Steffen</h1>
+        </div>
         <p>{intro}</p>
+        <ul class="proof">
+          {highlights.map((h) => <li>{h}</li>)}
+        </ul>
         <p class="act">
           <a class="btn" href={`mailto:${contact.email}`}>Email me</a>
           <a href={contact.linkedin} rel="me noopener">LinkedIn</a>
@@ -48,14 +54,14 @@ const [first, last] = [frames[0], frames[frames.length - 1]]
   </section>
 
   <section class="index wrap">
-    <h2>What is in each layer</h2>
+    <h2>What I did in each layer</h2>
     <ul>
       {
         layers.map((l) => (
           <li>
             <a href={url(l.path)}>
               <b>{l.name}</b>
-              <span>{l.line}</span>
+              <span>{l.did}</span>
             </a>
           </li>
         ))
@@ -89,8 +95,6 @@ const [first, last] = [frames[0], frames[frames.length - 1]]
     </ol>
     <p><a class="more" href={url('career/')}>Read more about each job</a></p>
   </section>
-
-  <Image slot="portrait" src={portrait} alt="Elias Steffen" widths={[300, 600]} sizes="(min-width: 800px) 300px, 60vw" />
 
   <script>
     import '../story'
